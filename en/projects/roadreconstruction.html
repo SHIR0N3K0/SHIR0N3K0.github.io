@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoadReconstruction, Evan Rosa Leites</title>
+<meta name="description" content="A fractured road that rebuilds itself as the player approaches and breaks apart behind them.">
+<meta property="og:title" content="RoadReconstruction, Evan Rosa Leites">
+<meta property="og:description" content="A fractured road that rebuilds itself as the player approaches and breaks apart behind them.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="page road">
+<a class="skip" href="#contenu">Skip to content</a>
+<nav class="bar wrap" aria-label="Main navigation">
+  <a href="../index.html#roadreconstruction">All projects</a>
+  <a href="#contact">Contact</a>
+  <a class="lang" href="../../projets/roadreconstruction.html" lang="fr" hreflang="fr">Français</a>
+</nav>
+<main class="wrap" id="contenu">
+  <header class="head">
+    <h1>RoadReconstruction</h1>
+    <div>
+      <p class="lead">A fractured road that rebuilds itself as the player approaches and breaks apart behind them.</p>
+      <p class="facts">Personal project, 2026. Unreal Engine 5.6, C++ and Blueprints.</p>
+      <p class="actions"><a class="btn" href="https://github.com/SHIR0N3K0/RoadReconstruction">See the code on GitHub</a></p>
+    </div>
+  </header>
+  <figure class="main-media">
+    <video src="../../media/roadreconstruction.mp4" poster="../../media/road-poster.jpg" preload="none" width="1280" height="882" controls muted loop playsinline aria-label="A road rebuilds itself in front of the character"></video>
+    <figcaption>The pieces return to their place around the character.</figcaption>
+  </figure>
+  <nav class="toc" aria-label="Mechanics covered">
+    <p class="lead">This was my first time using Chaos. These are the steps behind the effect:</p>
+    <ul><li><a href="#fracture">Breaking up the road</a></li><li><a href="#place">Finding each piece’s place</a></li><li><a href="#distance">Reacting to the player’s distance</a></li><li><a href="#mouvement">How the pieces move</a></li></ul>
+  </nav>
+
+  <section class="mech" id="fracture">
+    <div class="mech-text">
+      <h2>Breaking up the road</h2>
+<p>Chaos can break an object, but it is designed to let it fall to pieces, not to repair it. So I only use it to cut up the road and find out where each piece belongs.</p>
+<p>The road is fractured in the editor, then each piece is exported as a separate mesh. At launch, the original object is hidden and one actor is created for each piece. I can then control each of them, with no physics simulation.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>Whole road</b><span>a single mesh</span></li><li><b>Chaos fracture</b><span>in the editor</span></li><li><b>One mesh per piece</b><span>stored in a Data Table</span></li><li><b>One actor per piece</b><span>created at launch</span></li></ol></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="place">
+    <div class="mech-text">
+      <h2>Finding each piece’s place</h2>
+<p>Once exported, the pieces have to find their place in the level. That information is in the Chaos object, where each piece is a “bone” with its own position.</p>
+<p>A C++ function reads these positions and stores them by number, in world coordinates. The Blueprint then finds the matching mesh using the number at the end of its name, and puts it in the right place.</p>
+    </div>
+    <div class="mech-visual">
+<pre tabindex="0"><code>// Loop through Level 1 bones (skip root at index 0)
+for (int32 BoneIndex = 1; BoneIndex &lt; LocalTransforms.Num(); ++BoneIndex)
+{
+	// Local transform relative to parent/root
+	const FTransform&amp; LocalT = LocalTransforms[BoneIndex];
+
+	// Multiply by component transform to get world transform
+	FTransform WorldT = LocalT * CompTransform;
+
+	WorldChunkTransformMap.Add(BoneIndex, WorldT);
+}</code></pre>
+    </div>
+  </section>
+
+  <section class="mech" id="distance">
+    <div class="mech-text">
+      <h2>Reacting to the player’s distance</h2>
+<p>A timer regularly compares the player’s position with each piece’s original place. Inside the radius, the piece is told to come back. Outside, it is told to leave. The radius and the frequency are two settings.</p>
+<p>The distance is measured to the original place, not to the floating piece. Otherwise, a piece that had drifted far away would not come back.</p>
+    </div>
+    <div class="mech-visual">
+<figure><div class="roaddemo" id="roaddemo"><div class="tiles" aria-hidden="true"></div><label for="roadpos">Player position</label><input type="range" id="roadpos" min="0" max="100" value="22"><label for="roadrad">Activation radius</label><input type="range" id="roadrad" min="8" max="40" value="20"></div><figcaption>Move the player to see the road take shape, seen from above.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="mouvement">
+    <div class="mech-text">
+      <h2>How the pieces move</h2>
+<p>At the start, each piece is sent to a random position, lower down and around the road, where it slowly spins. Since each one has its own rotation speed, the whole thing does not look mechanical.</p>
+<p>The same animation is used both ways, between the floating position and the original place. Collision is only restored once the piece has arrived, and switched off as soon as it leaves. The player is therefore not pushed by a flying piece.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow loop"><li><b>Floating</b><span>slow spin, no collision</span></li><li><b>Returning</b><span>animation, still no collision</span></li><li><b>In place</b><span>collision on, you can walk on it</span></li><li><b>Leaving</b><span>collision off immediately</span></li></ol></figure>
+    </div>
+  </section>
+
+
+  <p class="next"><a href="pimp-my-styx.html">Next project: Pimp My Styx</a></p>
+</main>
+<footer id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p><a class="mail" href="mailto:evanleites@yahoo.com">evanleites@yahoo.com</a></p>
+    <p class="social">
+      <a href="https://www.linkedin.com/in/evan-rosa-leites-a03a1a389">LinkedIn</a>
+      <a href="https://github.com/SHIR0N3K0">GitHub</a>
+      <a href="https://waiuni.itch.io">itch.io</a>
+      <a href="../../cv/EvanRosaLeites_Resume_EN.pdf" download>Resume (PDF)</a>
+    </p>
+    <p>Béziers, France</p>
+  </div>
+</footer>
+<script src="../../script.js"></script>
+</body>
+</html>

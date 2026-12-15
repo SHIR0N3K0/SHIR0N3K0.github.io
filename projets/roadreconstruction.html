@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoadReconstruction, Evan Rosa Leites</title>
+<meta name="description" content="Une route fracturée qui se reconstruit à l’approche du joueur et se défait derrière lui.">
+<meta property="og:title" content="RoadReconstruction, Evan Rosa Leites">
+<meta property="og:description" content="Une route fracturée qui se reconstruit à l’approche du joueur et se défait derrière lui.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="page road">
+<a class="skip" href="#contenu">Aller au contenu</a>
+<nav class="bar wrap" aria-label="Navigation principale">
+  <a href="../index.html#roadreconstruction">Tous les projets</a>
+  <a href="#contact">Contact</a>
+  <a class="lang" href="../en/projects/roadreconstruction.html" lang="en" hreflang="en">English</a>
+</nav>
+<main class="wrap" id="contenu">
+  <header class="head">
+    <h1>RoadReconstruction</h1>
+    <div>
+      <p class="lead">Une route fracturée qui se reconstruit à l’approche du joueur et se défait derrière lui.</p>
+      <p class="facts">Projet personnel, 2026. Unreal Engine 5.6, C++ et Blueprints.</p>
+      <p class="actions"><a class="btn" href="https://github.com/SHIR0N3K0/RoadReconstruction">Voir le code sur GitHub</a></p>
+    </div>
+  </header>
+  <figure class="main-media">
+    <video src="../media/roadreconstruction.mp4" poster="../media/road-poster.jpg" preload="none" width="1280" height="882" controls muted loop playsinline aria-label="Une route se reconstruit devant le personnage"></video>
+    <figcaption>Les morceaux rejoignent leur place autour du personnage.</figcaption>
+  </figure>
+  <nav class="toc" aria-label="Mécaniques présentées">
+    <p class="lead">C’était ma première utilisation de Chaos. Voici les étapes de l’effet :</p>
+    <ul><li><a href="#fracture">Découper la route</a></li><li><a href="#place">Retrouver la place de chaque morceau</a></li><li><a href="#distance">Réagir à la distance du joueur</a></li><li><a href="#mouvement">Le mouvement des morceaux</a></li></ul>
+  </nav>
+
+  <section class="mech" id="fracture">
+    <div class="mech-text">
+      <h2>Découper la route</h2>
+<p>Chaos sait casser un objet, mais il est fait pour le laisser tomber en morceaux, pas pour le réparer. Je l’utilise donc seulement pour découper la route et connaître la place de chaque morceau.</p>
+<p>La route est fracturée dans l’éditeur, puis chaque morceau est exporté comme un mesh séparé. Au lancement, l’objet d’origine est caché et un acteur est créé pour chaque morceau. Je contrôle alors chacun d’eux, sans simulation physique.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>Route entière</b><span>un seul mesh</span></li><li><b>Fracture Chaos</b><span>dans l’éditeur</span></li><li><b>Un mesh par morceau</b><span>rangés dans une Data Table</span></li><li><b>Un acteur par morceau</b><span>créé au lancement</span></li></ol></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="place">
+    <div class="mech-text">
+      <h2>Retrouver la place de chaque morceau</h2>
+<p>Une fois exportés, les morceaux doivent retrouver leur place dans le niveau. Cette information est dans l’objet Chaos, où chaque morceau est un « os » avec sa position.</p>
+<p>Une fonction C++ lit ces positions et les range par numéro, dans les coordonnées du monde. Le Blueprint retrouve ensuite le bon mesh grâce au numéro à la fin de son nom, et le place au bon endroit.</p>
+    </div>
+    <div class="mech-visual">
+<pre tabindex="0"><code>// Loop through Level 1 bones (skip root at index 0)
+for (int32 BoneIndex = 1; BoneIndex &lt; LocalTransforms.Num(); ++BoneIndex)
+{
+	// Local transform relative to parent/root
+	const FTransform&amp; LocalT = LocalTransforms[BoneIndex];
+
+	// Multiply by component transform to get world transform
+	FTransform WorldT = LocalT * CompTransform;
+
+	WorldChunkTransformMap.Add(BoneIndex, WorldT);
+}</code></pre>
+    </div>
+  </section>
+
+  <section class="mech" id="distance">
+    <div class="mech-text">
+      <h2>Réagir à la distance du joueur</h2>
+<p>Un minuteur compare régulièrement la position du joueur à la place d’origine de chaque morceau. Dans le rayon, le morceau reçoit l’ordre de revenir. En dehors, celui de repartir. Le rayon et la fréquence sont deux réglages.</p>
+<p>La distance est mesurée jusqu’à la place d’origine, et non jusqu’au morceau qui flotte. Sinon, un morceau parti loin ne reviendrait pas.</p>
+    </div>
+    <div class="mech-visual">
+<figure><div class="roaddemo" id="roaddemo"><div class="tiles" aria-hidden="true"></div><label for="roadpos">Position du joueur</label><input type="range" id="roadpos" min="0" max="100" value="22"><label for="roadrad">Rayon d’activation</label><input type="range" id="roadrad" min="8" max="40" value="20"></div><figcaption>Déplacez le joueur pour voir la route se former, vue de dessus.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="mouvement">
+    <div class="mech-text">
+      <h2>Le mouvement des morceaux</h2>
+<p>Au départ, chaque morceau est envoyé à une position au hasard, plus bas et autour de la route, où il tourne lentement sur lui-même. Comme chacun a sa propre vitesse de rotation, l’ensemble ne paraît pas mécanique.</p>
+<p>La même animation sert dans les deux sens, entre la position flottante et la place d’origine. La collision n’est remise qu’une fois le morceau arrivé, et coupée dès qu’il repart. Le joueur n’est donc pas poussé par un morceau en vol.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow loop"><li><b>Flotte</b><span>rotation lente, sans collision</span></li><li><b>Revient</b><span>animation, toujours sans collision</span></li><li><b>En place</b><span>collision active, on peut marcher dessus</span></li><li><b>Repart</b><span>collision coupée tout de suite</span></li></ol></figure>
+    </div>
+  </section>
+
+
+  <p class="next"><a href="pimp-my-styx.html">Projet suivant : Pimp My Styx</a></p>
+</main>
+<footer id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p><a class="mail" href="mailto:evanleites@yahoo.com">evanleites@yahoo.com</a></p>
+    <p class="social">
+      <a href="https://www.linkedin.com/in/evan-rosa-leites-a03a1a389">LinkedIn</a>
+      <a href="https://github.com/SHIR0N3K0">GitHub</a>
+      <a href="https://waiuni.itch.io">itch.io</a>
+      <a href="../cv/EvanRosaLeites_CV_FR.pdf" download>CV (PDF)</a>
+    </p>
+    <p>Béziers, France</p>
+  </div>
+</footer>
+<script src="../script.js"></script>
+</body>
+</html>

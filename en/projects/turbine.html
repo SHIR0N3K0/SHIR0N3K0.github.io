@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turbine, Evan Rosa Leites</title>
+<meta name="description" content="A steampunk survival FPS: defend your ship and keep it flying.">
+<meta property="og:title" content="Turbine, Evan Rosa Leites">
+<meta property="og:description" content="A steampunk survival FPS: defend your ship and keep it flying.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="page turbine">
+<a class="skip" href="#contenu">Skip to content</a>
+<nav class="bar wrap" aria-label="Main navigation">
+  <a href="../index.html#turbine">All projects</a>
+  <a href="#contact">Contact</a>
+  <a class="lang" href="../../projets/turbine.html" lang="fr" hreflang="fr">Français</a>
+</nav>
+<main class="wrap" id="contenu">
+  <header class="head">
+    <h1>Turbine</h1>
+    <div>
+      <p class="lead">A steampunk survival FPS: defend your ship and keep it flying.</p>
+      <p class="facts">The Very Serious Juniper Dev Game Jam, June 2026, team project. Unreal Engine 5.7, Blueprints, Git.</p>
+      <p class="actions"><a class="btn" href="https://cookiecraft.itch.io/turbine">Play on itch.io</a></p>
+    </div>
+  </header>
+  <figure class="main-media">
+    <video src="../../media/turbine.mp4" poster="../../media/turbine-1.jpg" preload="none" width="1280" height="720" controls muted loop playsinline aria-label="Turbine menu and early gameplay"></video>
+    <figcaption>The menu, options and tutorial, then the ship’s deck.</figcaption>
+  </figure>
+  <nav class="toc" aria-label="Mechanics covered">
+    <p class="lead">Everything was made in Blueprints, during a game jam. These are my parts:</p>
+    <ul><li><a href="#breches">Hull breaches</a></li><li><a href="#tutoriel">The tutorial</a></li><li><a href="#menu">Menu and options</a></li><li><a href="#precompilation">Shader precompilation</a></li><li><a href="#deplacement">Ship movement</a></li><li><a href="#audio">Music and sound</a></li></ul>
+  </nav>
+
+  <section class="mech" id="breches">
+    <div class="mech-text">
+      <h2>Hull breaches</h2>
+<p>The player is already shooting at enemies. Breaches force them to put the gun down and look after the ship: as long as a hole is open, the hull loses health. There can be three at most, so the situation can still be saved.</p>
+<p>On interaction, the camera slides towards the hole and the mouse appears. The repair uses two sliders that turn in opposite directions. Each one moves the plank and tilts it to one side: both must be completed for it to sit straight and in place.</p>
+<p>A standard slider lets you click straight to its end. Here, any jump of more than 20% is refused and the slider snaps back, so the player really has to make the gesture. Once patched, the spot can break again after 5 seconds.</p>
+    </div>
+    <div class="mech-visual">
+<figure><div class="plank" id="plank"><svg viewBox="0 0 420 220" aria-hidden="true"><rect width="420" height="220" class="hull"/><path d="M165 70l38-18 46 12 22 40-14 46-50 20-42-22-14-42z" class="hole"/><g id="board"><rect x="130" y="50" width="160" height="124" class="board"/><path d="M130 91h160M130 132h160" class="grain"/></g></svg>
+<label for="plankA">First slider</label><input type="range" id="plankA" min="0" max="1" step="0.01" value="0"><label for="plankB">Second slider, the other way</label><input type="range" id="plankB" min="0" max="1" step="0.01" value="1"><p id="plankMsg" role="status"></p></div><figcaption>A simplified version to try: drag both sliders all the way.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="tutoriel">
+    <div class="mech-text">
+      <h2>The tutorial</h2>
+<p>During a jam, players try many games and read little. So the tutorial gives one instruction at a time, when it is needed: move, shoot, repair, steer.</p>
+<p>Each game object announces the step it completes. The tutorial only accepts it if it is the next one in order, so a player who tries the helm straight away breaks nothing. It also sets the scene: it spawns a first enemy, then a first breach that deals no damage.</p>
+<p>The texts adapt to the keyboard layout chosen in the options. Once the tutorial is done, the save file remembers it and the next game starts right away.</p>
+    </div>
+    <div class="mech-visual">
+<figure><video src="../../media/turbine-tuto.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="The first steps of the Turbine tutorial"></video></figure>
+<figure><ol class="flow loop"><li><b>An action announces its step</b></li><li><b>Is it the next one?</b><span>if not, it is ignored</span></li><li><b>New instruction</b><span>and the scene is set up</span></li></ol></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="menu">
+    <div class="mech-text">
+      <h2>Menu and options</h2>
+<p>Jam players have very different keyboards and machines. The options cover volume levels, display, frame rate limit, quality and keyboard layout.</p>
+<p>All these settings are stored in a single save object, with one volume per sound category. When a game starts, the music reads its volume and the game knows whether the tutorial has already been completed.</p>
+    </div>
+    <div class="mech-visual">
+<figure><video src="../../media/turbine-options.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="The main menu and options screen"></video></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="precompilation">
+    <div class="mech-text">
+      <h2>Shader precompilation</h2>
+<p>Without preparation, the first shot or explosion can freeze the image while the graphics card gets the effect ready. So the game does this work before showing the menu.</p>
+<p>The screen asks Unreal five times per second. If new pipelines are added along the way, the starting total is corrected so the bar stays accurate. The message changes every 10%, to show that the game is not stuck.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>Launch</b><span>the loading screen appears</span></li><li><b>Wait 1 s</b><span>then read how many pipelines are left to compile</span></li><li><b>Every 0.2 s</b><span>the bar moves with what has already been compiled</span></li><li><b>0 left</b><span>the main menu appears</span></li></ol><div class="bar-demo" aria-hidden="true"><i></i></div><p class="formula"><code>progress = (start − remaining) / start</code></p><figcaption>The remaining count comes from Unreal’s <code>NumPrecompilingPSOsRemaining</code> function.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="deplacement">
+    <div class="mech-text">
+      <h2>Ship movement</h2>
+<p>A heavy ship does not turn instantly. An invisible arrow sets the desired direction, and the ship turns towards it at a constant speed while moving forward.</p>
+<p>I made the first version of this movement, then the team reworked the steering.</p>
+    </div>
+    <div class="mech-visual">
+<figure><svg viewBox="0 0 420 250" role="img" aria-label="The ship slowly turns towards the arrow’s direction">
+<path d="M70 190L370 190" class="ln"/><path d="M356 180l18 10-18 10" class="ln"/><path d="M70 190L335 70" class="dash"/><path d="M316 64l21 5-9 19" class="ln"/>
+<path d="M250 190A180 180 0 0 0 234 116" class="acc-ln"/><path d="M228 132l6-17 13 12" class="acc-ln"/>
+<path d="M40 172h70l26 18-26 18H40z" class="fill"/><text x="372" y="226" text-anchor="end">Current heading</text><text x="412" y="48" text-anchor="end">Desired direction</text><text x="262" y="156">2°/s</text></svg></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="audio">
+    <div class="mech-text">
+      <h2>Music and sound</h2>
+<p>The music has to signal danger. A game alternates between quiet moments, obstacles and enemy ships: at each change, the game sends a signal to the MetaSound, which picks the calm music or the epic one.</p>
+<p>I also integrated gameplay sound effects, including the fire.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>Quiet moment</b><span>calm music</span></li><li><b>Obstacles</b><span>epic music</span></li><li><b>Enemy ships</b><span>epic music</span></li></ol></figure>
+    </div>
+  </section>
+
+  <div class="shots two">
+    <a href="../../media/turbine-4.jpg"><img loading="lazy" src="../../media/turbine-4.jpg" alt="An enemy ship explodes near the railing" width="1600" height="847"></a>
+    <a href="../../media/turbine-3.jpg"><img loading="lazy" src="../../media/turbine-3.jpg" alt="An enemy ship approaches while a fire burns on the deck" width="1600" height="851"></a>
+  </div>
+  <p class="next"><a href="roadreconstruction.html">Next project: RoadReconstruction</a></p>
+</main>
+<footer id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p><a class="mail" href="mailto:evanleites@yahoo.com">evanleites@yahoo.com</a></p>
+    <p class="social">
+      <a href="https://www.linkedin.com/in/evan-rosa-leites-a03a1a389">LinkedIn</a>
+      <a href="https://github.com/SHIR0N3K0">GitHub</a>
+      <a href="https://waiuni.itch.io">itch.io</a>
+      <a href="../../cv/EvanRosaLeites_Resume_EN.pdf" download>Resume (PDF)</a>
+    </p>
+    <p>Béziers, France</p>
+  </div>
+</footer>
+<script src="../../script.js"></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pimp My Styx, Evan Rosa Leites</title>
+<meta name="description" content="An arcade racing game inspired by Crazy Taxi: pick up passengers on the Styx and drop them off before time runs out.">
+<meta property="og:title" content="Pimp My Styx, Evan Rosa Leites">
+<meta property="og:description" content="An arcade racing game inspired by Crazy Taxi: pick up passengers on the Styx and drop them off before time runs out.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="page styx">
+<a class="skip" href="#contenu">Skip to content</a>
+<nav class="bar wrap" aria-label="Main navigation">
+  <a href="../index.html#pimp-my-styx">All projects</a>
+  <a href="#contact">Contact</a>
+  <a class="lang" href="../../projets/pimp-my-styx.html" lang="fr" hreflang="fr">Français</a>
+</nav>
+<main class="wrap" id="contenu">
+  <header class="head">
+    <h1><img src="../../media/styx-logo.png" alt="Pimp My Styx" width="1920" height="646"></h1>
+    <div>
+      <p class="lead">An arcade racing game inspired by Crazy Taxi: pick up passengers on the Styx and drop them off before time runs out.</p>
+      <p class="facts">Completed, about 1 year of development. Team of 5. Unreal Engine 5.6, C++ and Blueprints, Perforce.</p>
+      <p class="actions"><a class="btn" href="https://cookiecraft.itch.io/pimp-my-styx">Play on itch.io</a></p>
+    </div>
+  </header>
+  <figure class="main-media">
+    <video src="../../media/pimp-my-styx.mp4" poster="../../media/styx-poster.jpg" preload="none" width="1280" height="720" controls muted loop playsinline aria-label="Pimp My Styx gameplay footage"></video>
+    <figcaption>The game’s tutorial. Green arrows lead to the first passenger.</figcaption>
+  </figure>
+  <nav class="toc" aria-label="Mechanics covered">
+    <p class="lead">The parts I worked on, and how they work:</p>
+    <ul><li><a href="#livraison">The delivery loop</a></li><li><a href="#types">Three passenger types</a></li><li><a href="#tutoriel">The tutorial</a></li><li><a href="#voix">Passenger voices</a></li><li><a href="#radio">The boat radio</a></li><li><a href="#optimisation">Optimisation: collisions and lights</a></li><li><a href="#precompilation">Shader precompilation</a></li><li><a href="#hud">The HUD</a></li></ul>
+  </nav>
+
+  <section class="mech" id="livraison">
+    <div class="mech-text">
+      <h2>The delivery loop</h2>
+<p>The whole game rests on a short cycle: find a passenger, slow down to pick them up, race to their destination, start again. There must always be passengers available, but never two in the same place.</p>
+<p>A C++ <code>PassengerManager</code> keeps two lists: free spawn points and used ones. When a fare ends, its point becomes free again and another one is drawn at random. Spawn and destination points can be dragged around in the editor, without touching the code.</p>
+<p>Before boarding, the passenger checks three things: the boat is inside their zone, it is slow enough, and nobody is already on board. If the player arrives too fast, the HUD tells them to slow down. With the grapple item, the zone grows and speed no longer matters.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow loop"><li><b>Spawn</b><span>on a free point</span></li><li><b>Pick-up</b><span>in the zone, slowly, empty boat</span></li><li><b>Ride</b><span>a countdown starts</span></li><li><b>Drop-off</b><span>time, coins and nitro earned</span></li><li><b>New passenger</b><span>on another free point</span></li></ol><p class="note">If the countdown reaches zero, the passenger jumps out, the fare is lost and a new passenger appears.</p></figure>
+<figure><video src="../../media/styx-indicateur.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="The arrow on the water shows where to go"></video><figcaption>An indicator guides the player to their objective.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="types">
+    <div class="mech-text">
+      <h2>Three passenger types</h2>
+<p>If every fare were worth the same, there would be no choice to make. So there are three types: the rarer the passenger, the better they pay, but the less time they allow and the less nitro they give back.</p>
+<p>The type is drawn using probabilities, then the manager looks for a random destination. It rejects the ones that are too close, with a limit of 30 attempts so the game never gets stuck. The minimum distance can be set separately for each type.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Values per passenger type"><table><thead><tr><th scope="col">Type</th><th scope="col">Chance</th><th scope="col">Limit</th><th scope="col">Time earned</th><th scope="col">Coins</th><th scope="col">Nitro</th></tr></thead><tbody>
+<tr><th scope="row">Blue</th><td>50 %</td><td>30 s</td><td>10 s</td><td>50</td><td>50</td></tr><tr><th scope="row">Purple</th><td>30 %</td><td>25 s</td><td>15 s</td><td>100</td><td>35</td></tr><tr><th scope="row">Gold</th><td>20 %</td><td>20 s</td><td>20 s</td><td>500</td><td>25</td></tr></tbody></table></div>
+    </div>
+    <div class="mech-visual">
+<figure><svg viewBox="0 0 420 330" role="img" aria-label="Top view: destinations less than 120 metres from the passenger are rejected">
+<circle cx="165" cy="175" r="112" class="dash"/><circle cx="165" cy="175" r="9" class="acc"/><text x="165" y="208" text-anchor="middle">Passenger</text>
+<text x="165" y="48" text-anchor="middle">120 m minimum</text>
+<g class="no"><path d="M112 112l14 14m0-14l-14 14M206 108l14 14m0-14l-14 14M98 226l14 14m0-14l-14 14"/></g>
+<path d="M176 171L338 118" class="ln"/><circle cx="348" cy="115" r="11" class="acc"/><text x="412" y="90" text-anchor="end">Destination</text>
+<g class="dots"><circle cx="318" cy="250" r="7"/><circle cx="385" cy="200" r="7"/><circle cx="30" cy="80" r="7"/><circle cx="25" cy="265" r="7"/></g>
+<g class="no"><path d="M70 307l12 12m0-12l-12 12"/></g><text x="92" y="319">too close, rejected</text></svg><figcaption>Drawing a destination, seen from above.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="tutoriel">
+    <div class="mech-text">
+      <h2>The tutorial</h2>
+<p>The tutorial is played directly in the level, during the first game. The timer is not running yet and passengers are scripted: spawn point, destination, type and reward. Players can learn without being rushed.</p>
+<p>Each game action announces the step it completes. It only counts if it is exactly the next one, so players cannot skip ahead by pressing everything. After the first delivery, the tutorial passengers disappear, the clock starts at 100 seconds and the save file remembers the tutorial is done.</p>
+<p>I also wrote a more general system in C++, where each step is a Data Asset: a text, then either a delay or an expected action. A game designer can build a tutorial by filling in a list.</p>
+    </div>
+    <div class="mech-visual">
+<figure><video src="../../media/styx-tuto.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="The tutorial asks the player to use nitro, then to follow the indicator"></video><figcaption>Using nitro makes the route to follow appear.</figcaption></figure>
+<figure><ol class="flow "><li><b>Drive</b></li><li><b>Brake</b></li><li><b>Nitro</b></li><li><b>Follow the route</b></li><li><b>Pick up a passenger</b></li><li><b>Drop them off</b></li></ol></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="voix">
+    <div class="mech-text">
+      <h2>Passenger voices</h2>
+<p>The player watches the road, not the HUD. So the voices tell them how the fare is going: the passenger reacts when boarding, during the ride, on arrival, or when time runs out.</p>
+<p>Each passenger gets one of four voices when they spawn. That number is sent to the sound, which picks the matching set of lines, so the same person keeps the same voice from start to finish. During the ride, one of three lines is drawn, with 5 to 20 seconds of silence in between so it does not get tiring.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>Pick-up</b><span>a greeting line</span></li><li><b>Ride</b><span>3 random reactions, looping</span></li><li><b>Arrival or late</b><span>a different line depending on the result</span></li></ol><p class="note">The ride lines start when the greeting has finished, so the two never overlap.</p></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="radio">
+    <div class="mech-text">
+      <h2>The boat radio</h2>
+<p>Like in a real vehicle, the radio plays music, slogans and news flashes, and the player can change track. It also changes with the area of the Styx they are in.</p>
+<p>Everything is handled in a single MetaSound. Each area has its own music list. When a sound ends, the MetaSound looks at its type to decide what comes next, then draws a random track. A crossfade links two areas. The MetaSound also outputs the track name, which the game shows in the HUD.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow loop"><li><b>Player’s area</b><span>selects the music list</span></li><li><b>Music</b><span>drawn at random from the list</span></li><li><b>Slogan or news flash</b><span>then back to music</span></li></ol><p class="note">It moves on when a sound ends or when the radio button is pressed.</p></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="optimisation">
+    <div class="mech-text">
+      <h2>Optimisation: collisions and lights</h2>
+<p>I handled all of this part. The level is large, open and full of scenery: the game had to stay smooth while the boat is racing through it.</p>
+<p>Scenery the boat never touches does not need collision. In the final map, 690 out of 1,706 scenery elements have none. The edges of the track are completed with 217 simple, invisible volumes.</p>
+<p>Shadows are expensive, especially with several lamps in one place. Of the 12 point lights on the map, 10 light the scene without casting shadows.</p>
+    </div>
+    <div class="mech-visual">
+<figure><div class="bars"><p>Scenery elements without collision <b>690 / 1,706</b></p><div aria-hidden="true"><i style="width:40.4%"></i></div><p>Point lights without shadows <b>10 / 12</b></p><div aria-hidden="true"><i style="width:83.3%"></i></div></div><figcaption>Measured in the project’s main map.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="precompilation">
+    <div class="mech-text">
+      <h2>Shader precompilation</h2>
+<p>The first time a material or effect appears, the graphics card has to prepare its pipeline (PSO). If that happens mid-race, the image freezes for a moment. So I moved that work to the game’s launch.</p>
+<p>The game opens on a map used only for loading. Ten times per second, it asks Unreal how many pipelines are left to compile and moves the bar forward. Humorous messages fill the wait. At zero, the garage opens.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>Launch</b><span>the loading screen appears</span></li><li><b>Wait 1 s</b><span>then read how many pipelines are left to compile</span></li><li><b>Every 0.1 s</b><span>the bar moves with what has already been compiled</span></li><li><b>0 left</b><span>2 s later, the garage opens</span></li></ol><div class="bar-demo" aria-hidden="true"><i></i></div><p class="formula"><code>progress = (start − remaining) / start</code></p><figcaption>The remaining count comes from Unreal’s <code>NumPrecompilingPSOsRemaining</code> function.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="hud">
+    <div class="mech-text">
+      <h2>The HUD</h2>
+<p>Earning money should feel good. Instead of changing instantly, the coin counters roll through random digits, like a slot machine, then stop digit by digit on the right value.</p>
+<p>The HUD also shows the time left and the passenger’s countdown.</p>
+    </div>
+    <div class="mech-visual">
+<figure><img loading="lazy" src="../../media/styx-2.jpg" alt="Racing at full speed towards arches, with an 11-second countdown" width="1600" height="899"></figure>
+    </div>
+  </section>
+
+  <div class="shots two">
+    <a href="../../media/styx-1.jpg"><img loading="lazy" src="../../media/styx-1.jpg" alt="The boat passes a floating bar and a giant bowling pin" width="1600" height="895"></a>
+    <a href="../../media/styx-4.jpg"><img loading="lazy" src="../../media/styx-4.jpg" alt="The boat speeds past a group of rubber ducks" width="1600" height="896"></a>
+  </div>
+  <p class="credits">With Thomas Boinet (development), Shana Begue and Maxime Boulery (game art), Anaïs Disdero (concept art).</p>
+  <p class="next"><a href="eonbound.html">Next project: EonBound</a></p>
+</main>
+<footer id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p><a class="mail" href="mailto:evanleites@yahoo.com">evanleites@yahoo.com</a></p>
+    <p class="social">
+      <a href="https://www.linkedin.com/in/evan-rosa-leites-a03a1a389">LinkedIn</a>
+      <a href="https://github.com/SHIR0N3K0">GitHub</a>
+      <a href="https://waiuni.itch.io">itch.io</a>
+      <a href="../../cv/EvanRosaLeites_Resume_EN.pdf" download>Resume (PDF)</a>
+    </p>
+    <p>Béziers, France</p>
+  </div>
+</footer>
+<script src="../../script.js"></script>
+</body>
+</html>

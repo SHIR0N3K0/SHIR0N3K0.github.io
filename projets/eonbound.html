@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EonBound, Evan Rosa Leites</title>
+<meta name="description" content="Un système de combat au tour par tour, inspiré de Honkai: Star Rail et Summoners War.">
+<meta property="og:title" content="EonBound, Evan Rosa Leites">
+<meta property="og:description" content="Un système de combat au tour par tour, inspiré de Honkai: Star Rail et Summoners War.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="page eon">
+<a class="skip" href="#contenu">Aller au contenu</a>
+<nav class="bar wrap" aria-label="Navigation principale">
+  <a href="../index.html#eonbound">Tous les projets</a>
+  <a href="#contact">Contact</a>
+  <a class="lang" href="../en/projects/eonbound.html" lang="en" hreflang="en">English</a>
+</nav>
+<main class="wrap" id="contenu">
+  <header class="head">
+    <h1>EonBound</h1>
+    <div>
+      <p class="lead">Un système de combat au tour par tour, inspiré de Honkai: Star Rail et Summoners War.</p>
+      <p class="facts">Projet personnel en cours depuis octobre 2026. Unreal Engine 5.8, C++, Gameplay Ability System.</p>
+      <p class="actions"><a class="btn" href="https://github.com/SHIR0N3K0/EonBound">Voir le code sur GitHub</a></p>
+    </div>
+  </header>
+  <figure class="main-media">
+    <video src="../media/eonbound.mp4" poster="../media/eon-poster.jpg" preload="none" width="1280" height="720" controls muted loop playsinline aria-label="Combat dans le prototype d’EonBound"></video>
+    <figcaption>Prototype : je travaille d’abord les systèmes, les décors et les personnages sont provisoires.</figcaption>
+  </figure>
+  <nav class="toc" aria-label="Mécaniques présentées">
+    <p class="lead">Le projet est en cours. Voici les systèmes déjà en place :</p>
+    <ul><li><a href="#etats">Le déroulé d’un combat</a></li><li><a href="#tours">L’ordre des tours</a></li><li><a href="#ciblage">Le ciblage</a></li><li><a href="#camera">La caméra de combat</a></li><li><a href="#degats">Les dégâts</a></li><li><a href="#cooldowns">Les cooldowns en tours</a></li></ul>
+  </nav>
+
+  <section class="mech" id="etats">
+    <div class="mech-text">
+      <h2>Le déroulé d’un combat</h2>
+<p>Dans un combat au tour par tour, les bugs viennent souvent d’une action lancée au mauvais moment : attaquer pendant l’animation d’un ennemi, par exemple. Le combat est donc une machine à états, et il n’est que dans un seul état à la fois.</p>
+<p>Chaque demande du joueur vérifie d’abord l’état en cours et est ignorée si ce n’est pas le moment. Quand une compétence a fini de jouer, elle prévient le gestionnaire, qui vérifie si une équipe est vaincue avant de passer au combattant suivant.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow loop"><li><b>Préparation</b></li><li><b>Attente du tour</b><span>les jauges se remplissent</span></li><li><b>Tour du joueur ou de l’ennemi</b><span>choix de l’action et de la cible</span></li><li><b>Action en cours</b><span>plus aucune commande acceptée</span></li><li><b>Vérification</b><span>victoire, défaite ou tour suivant</span></li></ol></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="tours">
+    <div class="mech-text">
+      <h2>L’ordre des tours</h2>
+<p>Chaque combattant remplit une jauge selon sa vitesse, et le premier à la remplir joue. Un personnage rapide peut ainsi jouer deux fois avant un lent.</p>
+<p>Si les jauges avançaient par pas fixes, deux pourraient se remplir en même temps. Le jeu calcule donc le temps exact avant la prochaine jauge pleine et s’arrête pile à ce moment. En cas d’égalité, le plus rapide passe devant.</p>
+<p>Pour annoncer les six prochains tours, il refait ce calcul sur une copie des jauges. L’affichage suit donc les mêmes règles que le combat. Changez les vitesses pour voir l’ordre bouger.</p>
+    </div>
+    <div class="mech-visual">
+<div class="sim" id="sim">
+  <ol id="order" aria-live="polite" aria-label="Six prochains tours"></ol>
+  <div id="fighters"></div>
+  <p class="sim-actions"><button class="btn" id="play" type="button">Jouer le tour</button> <button class="link" id="reset" type="button">Recommencer</button></p>
+  <noscript><p>Cette démo a besoin de JavaScript.</p></noscript>
+</div>
+<details><summary>Lire la fonction C++ d’origine</summary>
+<pre tabindex="0"><code>int32 UEonBound_CombatManager::FindNextToPlay(const TArray&lt;FSimulatedGauge&gt;&amp; Gauges) const
+{
+	int32 BestIndex = INDEX_NONE;
+	float BestTime = 0.f;
+
+	for (int32 i = 0; i &lt; Gauges.Num(); ++i)
+	{
+		// Vitesse nulle : il ne jouera jamais (et on évite de diviser par 0).
+		if (Gauges[i].Rate &lt;= 0.f)
+		{
+			continue;
+		}
+
+		const float Time = GetTimeToReady(Gauges[i]);
+
+		// Détermine si ce combattant est le meilleur candidat pour jouer ensuite.
+		const bool bFirstFound = BestIndex == INDEX_NONE;
+		const bool bSooner = Time &lt; BestTime - 0.001f;
+		const bool bSameTime = FMath::Abs(Time - BestTime) &lt;= 0.001f;
+
+		if (bFirstFound || bSooner || (bSameTime &amp;&amp; Gauges[i].Rate &gt; Gauges[BestIndex].Rate))
+		{
+			BestIndex = i;
+			BestTime = Time;
+		}
+	}
+
+	return BestIndex;
+}</code></pre>
+</details>
+<figure><video src="../media/eon-tours.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="La liste des prochains tours se met à jour pendant le combat"></video><figcaption>Dans le jeu, la liste est en haut à gauche : alliés en vert, ennemis en rouge.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="ciblage">
+    <div class="mech-text">
+      <h2>Le ciblage</h2>
+<p>Une attaque simple, une attaque de zone et un soin n’ont pas les mêmes cibles. Plutôt que d’écrire un cas par compétence, chaque compétence décrit sa cible avec trois réglages : l’équipe visée, la forme et le nombre maximum de cibles.</p>
+<p>Une première pression sur la touche ouvre le ciblage et affiche des marqueurs sur les personnages touchés. La même touche confirme, une autre change de compétence. Par défaut, le jeu vise un ennemi vivant, ou l’allié qui a le moins de vie pour une compétence de soutien.</p>
+    </div>
+    <div class="mech-visual">
+<figure><video src="../media/eon-ciblage.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="Choix d’une cible puis attaque de base"></video><figcaption>Le marqueur passe d’un ennemi à l’autre avant l’attaque.</figcaption></figure>
+<figure><ul class="patterns"><li><span class="dots-row" aria-hidden="true"><i></i><i class="on"></i><i></i><i></i></span>Une cible</li><li><span class="dots-row" aria-hidden="true"><i class="near"></i><i class="on"></i><i class="near"></i><i></i></span>La cible et ses voisins vivants</li><li><span class="dots-row" aria-hidden="true"><i class="on"></i><i></i><i></i><i class="on"></i></span>Plusieurs cibles au choix</li><li><span class="dots-row" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>Toute l’équipe</li></ul></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="camera">
+    <div class="mech-text">
+      <h2>La caméra de combat</h2>
+<p>La caméra doit montrer qui agit et qui est visé, quelle que soit la compétence. Chaque compétence a donc son propre cadrage : où se placer, quoi regarder, l’angle de vue et la durée du mouvement.</p>
+<p>Quand le joueur change de cible, la caméra se tourne un peu vers elle, d’un quart seulement par défaut, pour garder toute la scène à l’écran. Chaque mouvement part de la position actuelle de la caméra : si le joueur change d’avis en route, elle repart de là où elle est, sans saut.</p>
+    </div>
+    <div class="mech-visual">
+<figure><video src="../media/eon-camera.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="La caméra passe derrière le personnage puis revient"></video><figcaption>Une compétence sur un allié : la caméra se place, puis revient à la vue d’ensemble.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="degats">
+    <div class="mech-text">
+      <h2>Les dégâts</h2>
+<p>Soustraire la défense aux dégâts pose un problème : avec assez de défense, plus rien ne fait mal. J’utilise donc une division. Chaque point de défense aide, mais on ne devient jamais invincible.</p>
+<p>La compétence calcule l’attaque et le coup critique, puis les envoie à la cible avec un Gameplay Effect. C’est la cible qui applique sa propre défense. Elle affiche ensuite le nombre de dégâts et gagne de l’énergie pour son ultime.</p>
+    </div>
+    <div class="mech-visual">
+<figure><p class="formula"><code>dégâts = attaque / (1 + défense / 150)</code></p><ol class="flow "><li><b>Attaque 20</b></li><li><b>Critique ×1,2</b><span>= 24</span></li><li><b>Défense 50</b><span>24 / 1,33</span></li><li><b>18 dégâts</b><span>15 sans critique</span></li></ol><figcaption>Exemple avec les valeurs par défaut du prototype.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="cooldowns">
+    <div class="mech-text">
+      <h2>Les cooldowns en tours</h2>
+<p>Le Gameplay Ability System compte les cooldowns en secondes. Dans un jeu au tour par tour, le temps réel ne veut rien dire : un joueur peut réfléchir une minute.</p>
+<p>J’ai gardé les effets et les tags d’Unreal. À côté, une liste retient le nombre de tours restants. Elle avance au début du tour du personnage concerné, et l’effet est retiré quand elle arrive à zéro.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>Tour 1</b><span>compétence utilisée, 2 tours à attendre</span></li><li><b>Tour 2</b><span>bouton grisé, il reste 1</span></li><li><b>Tour 3</b><span>compétence disponible</span></li></ol><figcaption>Exemple avec un cooldown de 2 tours.</figcaption></figure>
+<pre tabindex="0"><code>for (int32 i = ActiveTurnCooldowns.Num() - 1; i &gt;= 0; --i)
+{
+	FTurnBasedCooldown&amp; Cooldown = ActiveTurnCooldowns[i];
+
+	Cooldown.RemainingTurns--;
+
+	if (Cooldown.RemainingTurns &lt;= 0)
+	{
+		RemoveActiveGameplayEffect(Cooldown.EffectHandle);
+
+		ActiveTurnCooldowns.RemoveAt(i);
+	}
+}</code></pre>
+    </div>
+  </section>
+
+
+  <p class="next"><a href="turbine.html">Projet suivant : Turbine</a></p>
+</main>
+<footer id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p><a class="mail" href="mailto:evanleites@yahoo.com">evanleites@yahoo.com</a></p>
+    <p class="social">
+      <a href="https://www.linkedin.com/in/evan-rosa-leites-a03a1a389">LinkedIn</a>
+      <a href="https://github.com/SHIR0N3K0">GitHub</a>
+      <a href="https://waiuni.itch.io">itch.io</a>
+      <a href="../cv/EvanRosaLeites_CV_FR.pdf" download>CV (PDF)</a>
+    </p>
+    <p>Béziers, France</p>
+  </div>
+</footer>
+<script src="../script.js"></script>
+</body>
+</html>

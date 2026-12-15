@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evan Rosa Leites, Gameplay Programmer junior</title>
+<meta name="description" content="Portfolio d’Evan Rosa Leites : systèmes de gameplay sous Unreal Engine 5, en C++ et Blueprints. Recherche un stage d’au moins 6 mois à partir de janvier 2027.">
+<meta property="og:title" content="Evan Rosa Leites, Gameplay Programmer junior">
+<meta property="og:description" content="Portfolio d’Evan Rosa Leites : systèmes de gameplay sous Unreal Engine 5, en C++ et Blueprints. Recherche un stage d’au moins 6 mois à partir de janvier 2027.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#projets">Aller aux projets</a>
+
+<header class="hero">
+  <img class="hero-img" src="media/hero.jpg" alt="Le vaisseau volant de Turbine au-dessus d’une mer de nuages" width="1920" height="1022" fetchpriority="high">
+  <nav aria-label="Navigation principale">
+    <a href="#projets">Projets</a>
+    <a href="#profil">Profil</a>
+    <a href="#contact">Contact</a>
+    <a class="lang" href="en/index.html" lang="en" hreflang="en">English</a>
+  </nav>
+  <div class="hero-text">
+    <h1>Evan Rosa Leites</h1>
+    <p class="role">Gameplay Programmer junior, Unreal Engine 5</p>
+    <p>Je cherche un stage d’au moins 6 mois en studio, à partir de janvier 2027.</p>
+    <p class="actions"><a class="btn" href="cv/EvanRosaLeites_CV_FR.pdf" download>Télécharger mon CV</a></p>
+  </div>
+  <p class="hero-credit">Image de <a href="#turbine">Turbine</a></p>
+</header>
+
+<main id="projets">
+
+  <section class="project styx" id="pimp-my-styx">
+    <div class="wrap split">
+      <figure class="main-media">
+        <video src="media/pimp-my-styx.mp4" poster="media/styx-poster.jpg" preload="none" width="1280" height="720" controls muted loop playsinline aria-label="Séquence de jeu de Pimp My Styx"></video>
+      </figure>
+      <div>
+        <h2><img src="media/styx-logo.png" alt="Pimp My Styx" width="1920" height="646"></h2>
+        <p class="lead">Un jeu de course arcade inspiré de Crazy Taxi : on embarque des passagers sur le Styx et on les dépose avant la fin du temps.</p>
+        <p>J’ai fait la boucle de livraison, le tutoriel, les voix des passagers et la radio, et je me suis occupé de toute l’optimisation : collisions, lumières et précompilation des shaders.</p>
+        <p class="facts">Terminé, environ 1 an de développement. Équipe de 5. Unreal Engine 5.6, C++ et Blueprints, Perforce.</p>
+        <p class="actions"><a class="btn" href="projets/pimp-my-styx.html">En savoir plus<span class="sr"> sur Pimp My Styx</span></a> <a class="link" href="https://cookiecraft.itch.io/pimp-my-styx">Jouer sur itch.io</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="project eon" id="eonbound">
+    <div class="wrap split">
+      <figure class="main-media">
+        <video src="media/eonbound.mp4" poster="media/eon-poster.jpg" preload="none" width="1280" height="720" controls muted loop playsinline aria-label="Combat dans le prototype d’EonBound"></video>
+      </figure>
+      <div>
+        <h2>EonBound</h2>
+        <p class="lead">Un système de combat au tour par tour, inspiré de Honkai: Star Rail et Summoners War.</p>
+        <p>Je développe le gestionnaire de combat, l’ordre des tours, les compétences sous GAS, le ciblage, la caméra et le HUD.</p>
+        <p class="facts">Projet personnel en cours depuis octobre 2026. Unreal Engine 5.8, C++, Gameplay Ability System.</p>
+        <p class="actions"><a class="btn" href="projets/eonbound.html">En savoir plus<span class="sr"> sur EonBound</span></a> <a class="link" href="https://github.com/SHIR0N3K0/EonBound">Voir le code sur GitHub</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="project turbine" id="turbine">
+    <div class="wrap split">
+      <figure class="main-media">
+        <video src="media/turbine.mp4" poster="media/turbine-1.jpg" preload="none" width="1280" height="720" controls muted loop playsinline aria-label="Menu et début de partie de Turbine"></video>
+      </figure>
+      <div>
+        <h2>Turbine</h2>
+        <p class="lead">Un FPS de survie steampunk : il faut défendre son vaisseau et le garder en vol.</p>
+        <p>J’ai fait les brèches à colmater, le tutoriel, le menu et ses options, la précompilation des shaders et l’intégration audio.</p>
+        <p class="facts">The Very Serious Juniper Dev Game Jam, juin 2026, en équipe. Unreal Engine 5.7, Blueprints, Git.</p>
+        <p class="actions"><a class="btn" href="projets/turbine.html">En savoir plus<span class="sr"> sur Turbine</span></a> <a class="link" href="https://cookiecraft.itch.io/turbine">Jouer sur itch.io</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="project road" id="roadreconstruction">
+    <div class="wrap split">
+      <figure class="main-media">
+        <video src="media/roadreconstruction.mp4" poster="media/road-poster.jpg" preload="none" width="1280" height="882" controls muted loop playsinline aria-label="Une route se reconstruit devant le personnage"></video>
+      </figure>
+      <div>
+        <h2>RoadReconstruction</h2>
+        <p class="lead">Une route fracturée qui se reconstruit à l’approche du joueur et se défait derrière lui.</p>
+        <p>Un plugin Unreal Engine réalisé en 7 heures environ, avec Chaos Destruction.</p>
+        <p class="facts">Projet personnel, 2026. Unreal Engine 5.6, C++ et Blueprints.</p>
+        <p class="actions"><a class="btn" href="projets/roadreconstruction.html">En savoir plus<span class="sr"> sur RoadReconstruction</span></a> <a class="link" href="https://github.com/SHIR0N3K0/RoadReconstruction">Voir le code sur GitHub</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="others" id="autres">
+    <div class="wrap">
+      <h2>Autres projets</h2>
+      <div class="others-grid">
+        <a class="heaven" href="https://thomas-salto.itch.io/heaven-essence">
+          <img loading="lazy" src="media/heaven.jpg" alt="Illustration de Heaven Essence" width="1200" height="893">
+          <h3>Heaven Essence</h3>
+          <p>Jeu d’arène pour 2 joueurs en local, fait en équipe pendant la Game Jam Studio Mercier 2025.</p>
+        </a>
+        <ul>
+          <li><h3><a href="https://github.com/SHIR0N3K0/RogueLite">RogueLite</a></h3><p>Des salles à enchaîner, trois types d’ennemis, un boss et une boutique. Projet personnel en Blueprints, 2025.</p></li>
+          <li><h3><a href="https://github.com/SHIR0N3K0/AirportSecuritySimulator">Airport Security Simulator</a></h3><p>Contrôle des bagages aux rayons X, portique de détection et IA des voyageurs. Prototype, 2026.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="profile" id="profil">
+    <div class="wrap split">
+      <img loading="lazy" src="media/evan.jpg" alt="Portrait d’Evan Rosa Leites" width="800" height="1199">
+      <div>
+        <h2>Profil</h2>
+        <p class="lead">Étudiant en Bachelor Jeu Vidéo, spécialité Game Development, à Cime Art.</p>
+        <p>Je recherche une première expérience en studio. J’aimerais découvrir le travail en production, apprendre aux côtés d’une équipe expérimentée et continuer à progresser en C++ et en Blueprints, tout en apportant mon aide sur les systèmes de gameplay.</p>
+        <dl class="skills">
+          <div><dt>Programmation</dt><dd>C++, Blueprints, algorithmie</dd></div>
+          <div><dt>Unreal Engine 5</dt><dd>Gameplay Ability System, Enhanced Input, UMG, Data Assets, Animation Blueprint, Chaos, MetaSounds</dd></div>
+          <div><dt>Gameplay</dt><dd>Machines à états, IA, ciblage, caméra, HUD, sauvegarde</dd></div>
+          <div><dt>Outils</dt><dd>Git, GitHub, Perforce, débogage, profiling</dd></div>
+          <div><dt>Langues</dt><dd>Français (natif), anglais (C1)</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p><a class="mail" href="mailto:evanleites@yahoo.com">evanleites@yahoo.com</a></p>
+    <p class="social">
+      <a href="https://www.linkedin.com/in/evan-rosa-leites-a03a1a389">LinkedIn</a>
+      <a href="https://github.com/SHIR0N3K0">GitHub</a>
+      <a href="https://waiuni.itch.io">itch.io</a>
+      <a href="cv/EvanRosaLeites_CV_FR.pdf" download>CV (PDF)</a>
+    </p>
+    <p>Béziers, France</p>
+  </div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

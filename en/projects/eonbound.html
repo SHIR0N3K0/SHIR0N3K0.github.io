@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EonBound, Evan Rosa Leites</title>
+<meta name="description" content="A turn-based combat system, inspired by Honkai: Star Rail and Summoners War.">
+<meta property="og:title" content="EonBound, Evan Rosa Leites">
+<meta property="og:description" content="A turn-based combat system, inspired by Honkai: Star Rail and Summoners War.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="page eon">
+<a class="skip" href="#contenu">Skip to content</a>
+<nav class="bar wrap" aria-label="Main navigation">
+  <a href="../index.html#eonbound">All projects</a>
+  <a href="#contact">Contact</a>
+  <a class="lang" href="../../projets/eonbound.html" lang="fr" hreflang="fr">Français</a>
+</nav>
+<main class="wrap" id="contenu">
+  <header class="head">
+    <h1>EonBound</h1>
+    <div>
+      <p class="lead">A turn-based combat system, inspired by Honkai: Star Rail and Summoners War.</p>
+      <p class="facts">Personal project, in progress since October 2026. Unreal Engine 5.8, C++, Gameplay Ability System.</p>
+      <p class="actions"><a class="btn" href="https://github.com/SHIR0N3K0/EonBound">See the code on GitHub</a></p>
+    </div>
+  </header>
+  <figure class="main-media">
+    <video src="../../media/eonbound.mp4" poster="../../media/eon-poster.jpg" preload="none" width="1280" height="720" controls muted loop playsinline aria-label="A fight in the EonBound prototype"></video>
+    <figcaption>Prototype: I am working on the systems first, so the scenery and characters are placeholders.</figcaption>
+  </figure>
+  <nav class="toc" aria-label="Mechanics covered">
+    <p class="lead">The project is in progress. These systems are already in place:</p>
+    <ul><li><a href="#etats">How a fight unfolds</a></li><li><a href="#tours">Turn order</a></li><li><a href="#ciblage">Targeting</a></li><li><a href="#camera">The combat camera</a></li><li><a href="#degats">Damage</a></li><li><a href="#cooldowns">Turn-based cooldowns</a></li></ul>
+  </nav>
+
+  <section class="mech" id="etats">
+    <div class="mech-text">
+      <h2>How a fight unfolds</h2>
+<p>In a turn-based fight, bugs often come from an action started at the wrong time, such as attacking during an enemy’s animation. So the fight is a state machine, and it is only ever in one state.</p>
+<p>Every player request first checks the current state and is ignored if it is not the right time. When a skill has finished playing, it notifies the manager, which checks whether a team has been defeated before moving on to the next fighter.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow loop"><li><b>Preparing</b></li><li><b>Waiting for turn</b><span>gauges fill up</span></li><li><b>Player or enemy turn</b><span>choose an action and a target</span></li><li><b>Executing action</b><span>no more commands accepted</span></li><li><b>Check</b><span>victory, defeat or next turn</span></li></ol></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="tours">
+    <div class="mech-text">
+      <h2>Turn order</h2>
+<p>Each fighter fills a gauge based on their speed, and the first to fill it plays. A fast character can therefore play twice before a slow one.</p>
+<p>If the gauges moved in fixed steps, two could fill at the same time. So the game calculates the exact time until the next full gauge and stops right there. If there is a tie, the faster one goes first.</p>
+<p>To show the next six turns, it runs the same calculation on a copy of the gauges, so the display follows the same rules as the fight. Change the speeds to see the order move.</p>
+    </div>
+    <div class="mech-visual">
+<div class="sim" id="sim">
+  <ol id="order" aria-live="polite" aria-label="Next six turns"></ol>
+  <div id="fighters"></div>
+  <p class="sim-actions"><button class="btn" id="play" type="button">Play the turn</button> <button class="link" id="reset" type="button">Start again</button></p>
+  <noscript><p>This demo needs JavaScript.</p></noscript>
+</div>
+<details><summary>Read the original C++ function</summary>
+<pre tabindex="0"><code>int32 UEonBound_CombatManager::FindNextToPlay(const TArray&lt;FSimulatedGauge&gt;&amp; Gauges) const
+{
+	int32 BestIndex = INDEX_NONE;
+	float BestTime = 0.f;
+
+	for (int32 i = 0; i &lt; Gauges.Num(); ++i)
+	{
+		// Vitesse nulle : il ne jouera jamais (et on évite de diviser par 0).
+		if (Gauges[i].Rate &lt;= 0.f)
+		{
+			continue;
+		}
+
+		const float Time = GetTimeToReady(Gauges[i]);
+
+		// Détermine si ce combattant est le meilleur candidat pour jouer ensuite.
+		const bool bFirstFound = BestIndex == INDEX_NONE;
+		const bool bSooner = Time &lt; BestTime - 0.001f;
+		const bool bSameTime = FMath::Abs(Time - BestTime) &lt;= 0.001f;
+
+		if (bFirstFound || bSooner || (bSameTime &amp;&amp; Gauges[i].Rate &gt; Gauges[BestIndex].Rate))
+		{
+			BestIndex = i;
+			BestTime = Time;
+		}
+	}
+
+	return BestIndex;
+}</code></pre>
+</details>
+<figure><video src="../../media/eon-tours.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="The list of upcoming turns updates during the fight"></video><figcaption>In the game, the list is at the top left: allies in green, enemies in red.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="ciblage">
+    <div class="mech-text">
+      <h2>Targeting</h2>
+<p>A basic attack, an area attack and a heal do not have the same targets. Rather than writing one case per skill, each skill describes its target with three settings: the team, the pattern and the maximum number of targets.</p>
+<p>A first press opens targeting and shows markers on everyone who will be hit. The same key confirms, another one switches skill. By default, the game aims at a living enemy, or at the ally with the lowest health for a support skill.</p>
+    </div>
+    <div class="mech-visual">
+<figure><video src="../../media/eon-ciblage.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="Choosing a target, then a basic attack"></video><figcaption>The marker moves from one enemy to another before the attack.</figcaption></figure>
+<figure><ul class="patterns"><li><span class="dots-row" aria-hidden="true"><i></i><i class="on"></i><i></i><i></i></span>Single target</li><li><span class="dots-row" aria-hidden="true"><i class="near"></i><i class="on"></i><i class="near"></i><i></i></span>The target and its living neighbours</li><li><span class="dots-row" aria-hidden="true"><i class="on"></i><i></i><i></i><i class="on"></i></span>Several chosen targets</li><li><span class="dots-row" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>The whole team</li></ul></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="camera">
+    <div class="mech-text">
+      <h2>The combat camera</h2>
+<p>The camera has to show who is acting and who is targeted, whatever the skill. So each skill has its own framing: where to stand, what to look at, the field of view and how long the move takes.</p>
+<p>When the player changes target, the camera turns slightly towards it, by only a quarter by default, to keep the whole scene on screen. Each move starts from the camera’s current position: if the player changes their mind halfway, it carries on from where it is, with no jump.</p>
+    </div>
+    <div class="mech-visual">
+<figure><video src="../../media/eon-camera.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="The camera moves behind the character, then returns"></video><figcaption>A skill used on an ally: the camera moves in, then returns to the overview.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="degats">
+    <div class="mech-text">
+      <h2>Damage</h2>
+<p>Subtracting defence from damage causes a problem: with enough defence, nothing hurts any more. So I use a division. Every point of defence helps, but nobody ever becomes invincible.</p>
+<p>The skill works out the attack and the critical hit, then sends them to the target with a Gameplay Effect. The target applies its own defence. It then shows the damage number and gains energy for its ultimate.</p>
+    </div>
+    <div class="mech-visual">
+<figure><p class="formula"><code>damage = attack / (1 + defence / 150)</code></p><ol class="flow "><li><b>Attack 20</b></li><li><b>Critical ×1.2</b><span>= 24</span></li><li><b>Defence 50</b><span>24 / 1.33</span></li><li><b>18 damage</b><span>15 without the critical</span></li></ol><figcaption>Example using the prototype’s default values.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="cooldowns">
+    <div class="mech-text">
+      <h2>Turn-based cooldowns</h2>
+<p>The Gameplay Ability System counts cooldowns in seconds. In a turn-based game, real time means nothing: a player may think for a minute.</p>
+<p>I kept Unreal’s effects and tags. Alongside them, a list stores the number of turns left. It moves forward at the start of that character’s turn, and the effect is removed when it reaches zero.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>Turn 1</b><span>skill used, 2 turns to wait</span></li><li><b>Turn 2</b><span>button greyed out, 1 left</span></li><li><b>Turn 3</b><span>skill available</span></li></ol><figcaption>Example with a 2-turn cooldown.</figcaption></figure>
+<pre tabindex="0"><code>for (int32 i = ActiveTurnCooldowns.Num() - 1; i &gt;= 0; --i)
+{
+	FTurnBasedCooldown&amp; Cooldown = ActiveTurnCooldowns[i];
+
+	Cooldown.RemainingTurns--;
+
+	if (Cooldown.RemainingTurns &lt;= 0)
+	{
+		RemoveActiveGameplayEffect(Cooldown.EffectHandle);
+
+		ActiveTurnCooldowns.RemoveAt(i);
+	}
+}</code></pre>
+    </div>
+  </section>
+
+
+  <p class="next"><a href="turbine.html">Next project: Turbine</a></p>
+</main>
+<footer id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p><a class="mail" href="mailto:evanleites@yahoo.com">evanleites@yahoo.com</a></p>
+    <p class="social">
+      <a href="https://www.linkedin.com/in/evan-rosa-leites-a03a1a389">LinkedIn</a>
+      <a href="https://github.com/SHIR0N3K0">GitHub</a>
+      <a href="https://waiuni.itch.io">itch.io</a>
+      <a href="../../cv/EvanRosaLeites_Resume_EN.pdf" download>Resume (PDF)</a>
+    </p>
+    <p>Béziers, France</p>
+  </div>
+</footer>
+<script src="../../script.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turbine, Evan Rosa Leites</title>
+<meta name="description" content="Un FPS de survie steampunk : il faut défendre son vaisseau et le garder en vol.">
+<meta property="og:title" content="Turbine, Evan Rosa Leites">
+<meta property="og:description" content="Un FPS de survie steampunk : il faut défendre son vaisseau et le garder en vol.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="page turbine">
+<a class="skip" href="#contenu">Aller au contenu</a>
+<nav class="bar wrap" aria-label="Navigation principale">
+  <a href="../index.html#turbine">Tous les projets</a>
+  <a href="#contact">Contact</a>
+  <a class="lang" href="../en/projects/turbine.html" lang="en" hreflang="en">English</a>
+</nav>
+<main class="wrap" id="contenu">
+  <header class="head">
+    <h1>Turbine</h1>
+    <div>
+      <p class="lead">Un FPS de survie steampunk : il faut défendre son vaisseau et le garder en vol.</p>
+      <p class="facts">The Very Serious Juniper Dev Game Jam, juin 2026, en équipe. Unreal Engine 5.7, Blueprints, Git.</p>
+      <p class="actions"><a class="btn" href="https://cookiecraft.itch.io/turbine">Jouer sur itch.io</a></p>
+    </div>
+  </header>
+  <figure class="main-media">
+    <video src="../media/turbine.mp4" poster="../media/turbine-1.jpg" preload="none" width="1280" height="720" controls muted loop playsinline aria-label="Menu et début de partie de Turbine"></video>
+    <figcaption>Le menu, les options et le tutoriel, puis le pont du vaisseau.</figcaption>
+  </figure>
+  <nav class="toc" aria-label="Mécaniques présentées">
+    <p class="lead">Tout a été fait en Blueprints, pendant une game jam. Voici mes parties :</p>
+    <ul><li><a href="#breches">Les brèches dans la coque</a></li><li><a href="#tutoriel">Le tutoriel</a></li><li><a href="#menu">Le menu et les options</a></li><li><a href="#precompilation">La précompilation des shaders</a></li><li><a href="#deplacement">Le déplacement du vaisseau</a></li><li><a href="#audio">La musique et les sons</a></li></ul>
+  </nav>
+
+  <section class="mech" id="breches">
+    <div class="mech-text">
+      <h2>Les brèches dans la coque</h2>
+<p>Le joueur tire déjà sur les ennemis. Les brèches l’obligent à lâcher son arme pour s’occuper du vaisseau : tant qu’un trou est ouvert, la coque perd de la vie. Il peut y en avoir trois à la fois au maximum, pour que la situation reste rattrapable.</p>
+<p>Quand on interagit, la caméra glisse vers le trou et la souris apparaît. La réparation se fait avec deux curseurs qui tournent en sens opposé. Chacun avance la planche et l’incline d’un côté : il faut terminer les deux pour qu’elle soit en place et droite.</p>
+<p>Un curseur classique laisse cliquer directement au bout. Ici, un saut de plus de 20 % est refusé et le curseur revient en arrière : il faut vraiment faire le geste. Une fois réparé, l’emplacement peut céder à nouveau après 5 secondes.</p>
+    </div>
+    <div class="mech-visual">
+<figure><div class="plank" id="plank"><svg viewBox="0 0 420 220" aria-hidden="true"><rect width="420" height="220" class="hull"/><path d="M165 70l38-18 46 12 22 40-14 46-50 20-42-22-14-42z" class="hole"/><g id="board"><rect x="130" y="50" width="160" height="124" class="board"/><path d="M130 91h160M130 132h160" class="grain"/></g></svg>
+<label for="plankA">Premier curseur</label><input type="range" id="plankA" min="0" max="1" step="0.01" value="0"><label for="plankB">Second curseur, dans l’autre sens</label><input type="range" id="plankB" min="0" max="1" step="0.01" value="1"><p id="plankMsg" role="status"></p></div><figcaption>Une version simplifiée à essayer : faites glisser les deux curseurs jusqu’au bout.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="tutoriel">
+    <div class="mech-text">
+      <h2>Le tutoriel</h2>
+<p>Pendant une jam, les joueurs essaient beaucoup de jeux et lisent peu. Le tutoriel donne donc une consigne à la fois, au moment où elle sert : se déplacer, tirer, réparer, piloter.</p>
+<p>Chaque objet du jeu annonce l’étape qu’il valide. Le tutoriel ne l’accepte que si c’est la suivante dans l’ordre, donc un joueur qui essaie tout de suite le gouvernail ne casse rien. Il prépare aussi la scène : il fait apparaître un premier ennemi, puis une première brèche qui ne fait pas de dégâts.</p>
+<p>Les textes s’adaptent au clavier choisi dans les options. Une fois le tutoriel terminé, la sauvegarde s’en souvient et la partie suivante démarre directement.</p>
+    </div>
+    <div class="mech-visual">
+<figure><video src="../media/turbine-tuto.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="Les premières étapes du tutoriel de Turbine"></video></figure>
+<figure><ol class="flow loop"><li><b>Une action annonce son étape</b></li><li><b>Est-ce la suivante ?</b><span>sinon, elle est ignorée</span></li><li><b>Nouvelle consigne</b><span>et mise en place de la scène</span></li></ol></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="menu">
+    <div class="mech-text">
+      <h2>Le menu et les options</h2>
+<p>Les joueurs d’une jam ont des claviers et des machines très différents. Les options permettent de régler les volumes, l’affichage, la limite d’images par seconde, la qualité et le type de clavier.</p>
+<p>Tous ces réglages sont rangés dans un seul objet de sauvegarde, avec un volume par catégorie de son. Au lancement d’une partie, la musique relit son volume et le jeu sait si le tutoriel a déjà été fait.</p>
+    </div>
+    <div class="mech-visual">
+<figure><video src="../media/turbine-options.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="Le menu principal et l’écran d’options"></video></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="precompilation">
+    <div class="mech-text">
+      <h2>La précompilation des shaders</h2>
+<p>Sans préparation, le premier tir ou la première explosion peut figer l’image, le temps que la carte graphique prépare l’effet. Le jeu fait donc ce travail avant d’afficher le menu.</p>
+<p>L’écran interroge Unreal cinq fois par seconde. Si de nouveaux pipelines s’ajoutent en cours de route, le total de départ est corrigé pour que la barre reste juste. Le message change tous les 10 %, pour montrer que le jeu n’est pas bloqué.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>Lancement</b><span>l’écran de chargement s’affiche</span></li><li><b>Attente de 1 s</b><span>puis lecture du nombre de pipelines à compiler</span></li><li><b>Toutes les 0,2 s</b><span>la barre avance avec ce qui a déjà été compilé</span></li><li><b>Il en reste 0</b><span>le menu principal s’affiche</span></li></ol><div class="bar-demo" aria-hidden="true"><i></i></div><p class="formula"><code>progression = (départ − restants) / départ</code></p><figcaption>Le nombre restant vient de <code>NumPrecompilingPSOsRemaining</code>, une fonction d’Unreal.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="deplacement">
+    <div class="mech-text">
+      <h2>Le déplacement du vaisseau</h2>
+<p>Un vaisseau lourd ne tourne pas d’un coup. Une flèche invisible donne la direction voulue, et le vaisseau tourne vers elle à vitesse constante tout en avançant.</p>
+<p>J’ai fait la première version de ce déplacement, puis l’équipe a retravaillé le pilotage.</p>
+    </div>
+    <div class="mech-visual">
+<figure><svg viewBox="0 0 420 250" role="img" aria-label="Le vaisseau tourne petit à petit vers la direction de la flèche">
+<path d="M70 190L370 190" class="ln"/><path d="M356 180l18 10-18 10" class="ln"/><path d="M70 190L335 70" class="dash"/><path d="M316 64l21 5-9 19" class="ln"/>
+<path d="M250 190A180 180 0 0 0 234 116" class="acc-ln"/><path d="M228 132l6-17 13 12" class="acc-ln"/>
+<path d="M40 172h70l26 18-26 18H40z" class="fill"/><text x="372" y="226" text-anchor="end">Cap actuel</text><text x="412" y="48" text-anchor="end">Direction voulue</text><text x="262" y="156">2°/s</text></svg></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="audio">
+    <div class="mech-text">
+      <h2>La musique et les sons</h2>
+<p>La musique doit annoncer le danger. Une partie alterne moments calmes, obstacles et vaisseaux ennemis : à chaque changement, le jeu envoie un signal au MetaSound, qui choisit la musique calme ou la musique épique.</p>
+<p>J’ai aussi intégré des effets sonores du jeu, dont le feu.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>Moment calme</b><span>musique calme</span></li><li><b>Obstacles</b><span>musique épique</span></li><li><b>Vaisseaux ennemis</b><span>musique épique</span></li></ol></figure>
+    </div>
+  </section>
+
+  <div class="shots two">
+    <a href="../media/turbine-4.jpg"><img loading="lazy" src="../media/turbine-4.jpg" alt="Un vaisseau ennemi explose près de la rambarde" width="1600" height="847"></a>
+    <a href="../media/turbine-3.jpg"><img loading="lazy" src="../media/turbine-3.jpg" alt="Un vaisseau ennemi approche pendant qu’un feu brûle sur le pont" width="1600" height="851"></a>
+  </div>
+  <p class="next"><a href="roadreconstruction.html">Projet suivant : RoadReconstruction</a></p>
+</main>
+<footer id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p><a class="mail" href="mailto:evanleites@yahoo.com">evanleites@yahoo.com</a></p>
+    <p class="social">
+      <a href="https://www.linkedin.com/in/evan-rosa-leites-a03a1a389">LinkedIn</a>
+      <a href="https://github.com/SHIR0N3K0">GitHub</a>
+      <a href="https://waiuni.itch.io">itch.io</a>
+      <a href="../cv/EvanRosaLeites_CV_FR.pdf" download>CV (PDF)</a>
+    </p>
+    <p>Béziers, France</p>
+  </div>
+</footer>
+<script src="../script.js"></script>
+</body>
+</html>
