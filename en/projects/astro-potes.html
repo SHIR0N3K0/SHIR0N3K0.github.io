@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astro Potes, Evan Rosa Leites</title>
+<meta name="description" content="An online co-op game for 2: one explores alien ruins, the other guides them from the ship.">
+<meta property="og:title" content="Astro Potes, Evan Rosa Leites">
+<meta property="og:description" content="An online co-op game for 2: one explores alien ruins, the other guides them from the ship.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="../../style.css?v=a5a58128">
+</head>
+<body class="page astro">
+<a class="skip" href="#contenu">Skip to content</a>
+<nav class="bar wrap" aria-label="Main navigation">
+  <a href="../index.html#astro-potes">All projects</a>
+  <a href="#contact">Contact</a>
+  <a class="lang" href="../../projets/astro-potes.html" lang="fr" hreflang="fr">Français</a>
+</nav>
+<main class="wrap" id="contenu">
+  <header class="head">
+    <h1>Astro Potes</h1>
+    <div>
+      <p class="lead">An online co-op game for 2: one explores alien ruins, the other guides them from the ship.</p>
+      <p class="facts">Team project, November and December 2025. Online multiplayer. Unreal Engine 5.6, Blueprints.</p>
+      <p class="actions"><a class="btn" href="https://github.com/Maxime-ARNAU/ProjectCoopAstronote">See the project on GitHub</a></p>
+    </div>
+  </header>
+  <figure class="main-media">
+    <img src="../../media/astro-logo.jpg" alt="Astro Potes logo: a red astronaut waving" width="1600" height="900">
+    <figcaption>The game’s logo.</figcaption>
+  </figure>
+  <nav class="toc" aria-label="Mechanics covered">
+    <p class="lead">The parts I worked on, and how they work:</p>
+    <ul><li><a href="#ecran">The shared screen</a></li><li><a href="#camera">The portable camera</a></li><li><a href="#dictionnaire">The dictionary</a></li><li><a href="#oxygene">The oxygen</a></li><li><a href="#personnage">One character, two roles</a></li></ul>
+  </nav>
+
+  <section class="mech" id="ecran">
+    <div class="mech-text">
+      <h2>The shared screen</h2>
+<p>The two players do not have the same information and have to talk to make progress. Everything the player in the ship needs is on a large screen placed in the scenery: their teammate’s camera, a dictionary of symbols and a list of items.</p>
+<p>The screen is fully replicated. If one player changes page, the other sees it too, as with a real screen.</p>
+<p>An Unreal interface normally only exists for one player. So I do not send the image, but the click: it goes to the server, which plays it back for everyone. Each copy of the screen reacts to the same button and stays identical to the others.</p>
+    </div>
+    <div class="mech-visual">
+<figure><div class="screendemo" id="screendemo" hidden><div class="screens"><div class="screen" data-n="1"><p>Player 1’s screen</p><div class="view"></div></div><div class="screen" data-n="2"><p>Player 2’s screen</p><div class="view"></div></div></div><label class="check"><input type="checkbox" id="rep" checked> Replication on</label><p id="repmsg" role="status"></p></div>
+<figcaption>Simplified demo: click a button on either screen.</figcaption></figure><figure><ol class="flow "><li><b>The player aims at a button</b><span>a pointer starts from their camera</span></li><li><b>They click</b><span>the click is sent to the server</span></li><li><b>The server passes it on</b><span>to every player</span></li><li><b>Every screen changes page</b><span>at the same point in the game</span></li></ol></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="camera">
+    <div class="mech-text">
+      <h2>The portable camera</h2>
+<p>The player in the ship cannot see the ruins. So their teammate carries a camera, and what it films is shown on the screen.</p>
+<p>The camera draws the scene into a texture, and that texture is used as the material of the “Cam” page. It inherits from the same object as everything else that can be picked up. Once taken, it attaches to the player in a separate spot, so they can still carry something else.</p>
+<p>A filter hidden in the level also lets it show things that cannot be seen with the naked eye. That part was a shared effort.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>Carried camera</b><span>follows the player on the ground</span></li><li><b>Texture</b><span>1024 × 1024, redrawn during play</span></li><li><b>“Cam” page</b><span>shown on the ship’s screen</span></li></ol></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="dictionnaire">
+    <div class="mech-text">
+      <h2>The dictionary</h2>
+<p>In the ruins, instructions are written in symbols. The player on the ground sees them, but only the one in the ship can translate them. One describes, the other searches.</p>
+<p>The dictionary has five pages: numbers in Morse code, then words, shapes and colours. Since the screen is shared, the pages turn for both players.</p>
+    </div>
+    <div class="mech-visual">
+<div class="pages"><figure><a href="../../media/astro-dico-1.jpg"><img loading="lazy" src="../../media/astro-dico-1.jpg" alt="Dictionary page: numbers 1 to 14 in Morse code" width="640" height="390"></a></figure>
+<figure><a href="../../media/astro-dico-2.jpg"><img loading="lazy" src="../../media/astro-dico-2.jpg" alt="Dictionary page: ten symbols and their meaning" width="640" height="390"></a></figure>
+</div>
+    </div>
+  </section>
+
+  <section class="mech" id="oxygene">
+    <div class="mech-text">
+      <h2>The oxygen</h2>
+<p>With no time limit, nothing would push the players to communicate well. So the player on the ground slowly loses oxygen, and their teammate has to send them bottles.</p>
+<p>An alarm sounds once below 10%. At zero, the game ends for both: the server decides it, so nobody is left playing alone.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>100 %</b><span>the gauge drops at regular intervals</span></li><li><b>Below 10%</b><span>alarm</span></li><li><b>0 %</b><span>game over for both players</span></li></ol></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="personnage">
+    <div class="mech-text">
+      <h2>One character, two roles</h2>
+<p>Both players use the same character: movement, camera, items to pick up and interactions, all networked. I set up this base at the start of the project so the team could build on it.</p>
+<p>What differs between roles is added during the game. One zone gives the player in the ship what they need to use the screen, and another gives oxygen to the player on the ground. So there is only one character to maintain.</p>
+<p>All objects go through the same interaction interface. The character does not need to know what it is touching: it sends the message, and the object decides what to do.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>Shared character</b><span>movement, items, interactions</span></li><li><b>+ Screen component</b><span>for the player in the ship</span></li><li><b>+ Oxygen component</b><span>for the player on the ground</span></li></ol></figure>
+    </div>
+  </section>
+
+  <p class="credits">The voice chat, puzzles and environments were made by the rest of the team.</p>
+  <p class="next"><a href="pimp-my-styx.html">Next project: Pimp My Styx</a></p>
+</main>
+<footer id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p><a class="mail" href="mailto:evanleites@yahoo.com">evanleites@yahoo.com</a></p>
+    <p class="social">
+      <a href="https://www.linkedin.com/in/evan-rosa-leites-a03a1a389">LinkedIn</a>
+      <a href="https://github.com/SHIR0N3K0">GitHub</a>
+      <a href="https://waiuni.itch.io">itch.io</a>
+      <a href="../../cv/EvanRosaLeites_Resume_EN.pdf" download>Resume (PDF)</a>
+    </p>
+    <p>Béziers, France</p>
+  </div>
+</footer>
+<script src="../../script.js?v=53828cef"></script>
+</body>
+</html>

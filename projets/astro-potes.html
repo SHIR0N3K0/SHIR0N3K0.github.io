@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astro Potes, Evan Rosa Leites</title>
+<meta name="description" content="Un jeu coopératif en ligne pour 2 : l’un explore des ruines extraterrestres, l’autre le guide depuis le vaisseau.">
+<meta property="og:title" content="Astro Potes, Evan Rosa Leites">
+<meta property="og:description" content="Un jeu coopératif en ligne pour 2 : l’un explore des ruines extraterrestres, l’autre le guide depuis le vaisseau.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="../style.css?v=a5a58128">
+</head>
+<body class="page astro">
+<a class="skip" href="#contenu">Aller au contenu</a>
+<nav class="bar wrap" aria-label="Navigation principale">
+  <a href="../index.html#astro-potes">Tous les projets</a>
+  <a href="#contact">Contact</a>
+  <a class="lang" href="../en/projects/astro-potes.html" lang="en" hreflang="en">English</a>
+</nav>
+<main class="wrap" id="contenu">
+  <header class="head">
+    <h1>Astro Potes</h1>
+    <div>
+      <p class="lead">Un jeu coopératif en ligne pour 2 : l’un explore des ruines extraterrestres, l’autre le guide depuis le vaisseau.</p>
+      <p class="facts">Projet d’équipe, novembre et décembre 2025. Multijoueur en ligne. Unreal Engine 5.6, Blueprints.</p>
+      <p class="actions"><a class="btn" href="https://github.com/Maxime-ARNAU/ProjectCoopAstronote">Voir le projet sur GitHub</a></p>
+    </div>
+  </header>
+  <figure class="main-media">
+    <img src="../media/astro-logo.jpg" alt="Logo d’Astro Potes : un astronaute rouge qui salue" width="1600" height="900">
+    <figcaption>Le logo du jeu.</figcaption>
+  </figure>
+  <nav class="toc" aria-label="Mécaniques présentées">
+    <p class="lead">Les parties dont je me suis occupé, et comment elles fonctionnent :</p>
+    <ul><li><a href="#ecran">L’écran partagé</a></li><li><a href="#camera">La caméra portable</a></li><li><a href="#dictionnaire">Le dictionnaire</a></li><li><a href="#oxygene">L’oxygène</a></li><li><a href="#personnage">Un personnage, deux rôles</a></li></ul>
+  </nav>
+
+  <section class="mech" id="ecran">
+    <div class="mech-text">
+      <h2>L’écran partagé</h2>
+<p>Les deux joueurs n’ont pas les mêmes informations et doivent se parler pour avancer. Tout ce dont le joueur du vaisseau a besoin se trouve sur un grand écran, placé dans le décor : la caméra de son coéquipier, un dictionnaire de symboles et une liste d’objets.</p>
+<p>L’écran est entièrement répliqué. Si un joueur change de page, l’autre le voit aussi, comme devant un vrai écran.</p>
+<p>Une interface Unreal n’existe normalement que chez un seul joueur. Je n’envoie donc pas l’image, mais le clic : il part au serveur, qui le rejoue chez tout le monde. Chaque copie de l’écran réagit au même bouton et reste identique aux autres.</p>
+    </div>
+    <div class="mech-visual">
+<figure><div class="screendemo" id="screendemo" hidden><div class="screens"><div class="screen" data-n="1"><p>Écran chez le joueur 1</p><div class="view"></div></div><div class="screen" data-n="2"><p>Écran chez le joueur 2</p><div class="view"></div></div></div><label class="check"><input type="checkbox" id="rep" checked> Réplication activée</label><p id="repmsg" role="status"></p></div>
+<figcaption>Démo simplifiée : cliquez sur un bouton d’un des deux écrans.</figcaption></figure><figure><ol class="flow "><li><b>Le joueur vise un bouton</b><span>un pointeur part de sa caméra</span></li><li><b>Il clique</b><span>le clic est envoyé au serveur</span></li><li><b>Le serveur le transmet</b><span>à tous les joueurs</span></li><li><b>Chaque écran change de page</b><span>au même moment du jeu</span></li></ol></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="camera">
+    <div class="mech-text">
+      <h2>La caméra portable</h2>
+<p>Le joueur du vaisseau ne voit pas les ruines. Son coéquipier emporte donc une caméra, et ce qu’elle filme s’affiche sur l’écran.</p>
+<p>La caméra dessine la scène dans une texture, et cette texture sert de matériau à la page « Cam ». Elle hérite du même objet que tous ceux qu’on peut ramasser. Une fois prise, elle s’attache au joueur à un emplacement à part, ce qui lui laisse la possibilité de porter autre chose.</p>
+<p>Un filtre caché dans le niveau lui permet aussi de montrer des éléments invisibles à l’œil nu. Cette partie a été faite à plusieurs.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>Caméra portée</b><span>suit le joueur au sol</span></li><li><b>Texture</b><span>1024 × 1024, redessinée en jeu</span></li><li><b>Page « Cam »</b><span>affichée sur l’écran du vaisseau</span></li></ol></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="dictionnaire">
+    <div class="mech-text">
+      <h2>Le dictionnaire</h2>
+<p>Dans les ruines, les indications sont écrites en symboles. Le joueur au sol les voit, mais seul celui du vaisseau peut les traduire. L’un décrit, l’autre cherche.</p>
+<p>Le dictionnaire tient sur cinq pages : des nombres en morse, puis des mots, des formes et des couleurs. Comme l’écran est partagé, les pages se tournent chez les deux joueurs.</p>
+    </div>
+    <div class="mech-visual">
+<div class="pages"><figure><a href="../media/astro-dico-1.jpg"><img loading="lazy" src="../media/astro-dico-1.jpg" alt="Page du dictionnaire : nombres de 1 à 14 en morse" width="640" height="390"></a></figure>
+<figure><a href="../media/astro-dico-2.jpg"><img loading="lazy" src="../media/astro-dico-2.jpg" alt="Page du dictionnaire : dix symboles et leur sens" width="640" height="390"></a></figure>
+</div>
+    </div>
+  </section>
+
+  <section class="mech" id="oxygene">
+    <div class="mech-text">
+      <h2>L’oxygène</h2>
+<p>Sans limite de temps, rien ne pousserait les joueurs à bien communiquer. Le joueur au sol perd donc son oxygène petit à petit, et son coéquipier doit lui envoyer des bouteilles.</p>
+<p>Une alerte sonore se déclenche une fois sous 10 %. À zéro, la partie se termine pour les deux : c’est le serveur qui le décide, pour que personne ne reste seul en jeu.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>100 %</b><span>la jauge descend à intervalle régulier</span></li><li><b>Moins de 10 %</b><span>alerte sonore</span></li><li><b>0 %</b><span>fin de partie pour les deux joueurs</span></li></ol></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="personnage">
+    <div class="mech-text">
+      <h2>Un personnage, deux rôles</h2>
+<p>Les deux joueurs utilisent le même personnage : déplacements, caméra, objets à ramasser et interactions, le tout en réseau. J’ai posé cette base au début du projet pour que l’équipe puisse construire dessus.</p>
+<p>Ce qui change selon le rôle est ajouté pendant la partie. Une zone donne au joueur du vaisseau de quoi utiliser l’écran, et une autre donne l’oxygène au joueur au sol. Il n’y a donc qu’un seul personnage à maintenir.</p>
+<p>Les objets passent tous par la même interface d’interaction. Le personnage n’a pas besoin de savoir ce qu’il touche : il envoie le message, et l’objet décide quoi faire.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>Personnage commun</b><span>déplacements, objets, interactions</span></li><li><b>+ Composant écran</b><span>pour le joueur du vaisseau</span></li><li><b>+ Composant oxygène</b><span>pour le joueur au sol</span></li></ol></figure>
+    </div>
+  </section>
+
+  <p class="credits">Le chat vocal, les énigmes et les décors ont été faits par le reste de l’équipe.</p>
+  <p class="next"><a href="pimp-my-styx.html">Projet suivant : Pimp My Styx</a></p>
+</main>
+<footer id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p><a class="mail" href="mailto:evanleites@yahoo.com">evanleites@yahoo.com</a></p>
+    <p class="social">
+      <a href="https://www.linkedin.com/in/evan-rosa-leites-a03a1a389">LinkedIn</a>
+      <a href="https://github.com/SHIR0N3K0">GitHub</a>
+      <a href="https://waiuni.itch.io">itch.io</a>
+      <a href="../cv/EvanRosaLeites_CV_FR.pdf" download>CV (PDF)</a>
+    </p>
+    <p>Béziers, France</p>
+  </div>
+</footer>
+<script src="../script.js?v=53828cef"></script>
+</body>
+</html>

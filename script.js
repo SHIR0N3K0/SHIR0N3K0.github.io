@@ -286,3 +286,41 @@ if (mineDemo) {
   mineDemo.hidden = false;
   newDay();
 }
+
+// Écran d'Astro Potes : on envoie le clic, pas l'image. Sans réplication, seul l'écran du joueur qui clique change.
+const screenDemo = document.getElementById('screendemo');
+if (screenDemo) {
+  const PAGES = en
+    ? { home: ['Home', ''], cam: ['Cam', 'What your teammate is filming.'], dico: ['Dictionary', '■ No  ● Dead  ▲ Warning'], buddy: ['Buddy', 'Do not forget to send oxygen.'] }
+    : { home: ['Accueil', ''], cam: ['Caméra', 'Ce que filme ton coéquipier.'], dico: ['Dictionnaire', '■ Non  ● Mort  ▲ Attention'], buddy: ['Coéquipier', 'Pense à lui envoyer de l’oxygène.'] };
+  const views = [...screenDemo.querySelectorAll('.view')], box = document.getElementById('rep'), message = document.getElementById('repmsg');
+  const show = (view, page) => {
+    const title = document.createElement('b');
+    title.textContent = PAGES[page][0];
+    const targets = page === 'home' ? ['cam', 'dico', 'buddy'] : ['home'];
+    const buttons = targets.map(target => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = target === 'home' ? (en ? 'Back' : 'Retour') : PAGES[target][0];
+      button.addEventListener('click', () => click(view, target));
+      return button;
+    });
+    const text = document.createElement('span');
+    text.textContent = PAGES[page][1];
+    view.dataset.page = page;
+    view.replaceChildren(title, ...(page === 'home' ? [] : [text]), ...buttons);
+  };
+  const click = (view, page) => {
+    for (const other of box.checked ? views : [view]) show(other, page);
+    view.querySelector('button').focus({ preventScroll: true });
+    const player = views.indexOf(view) + 1;
+    if (box.checked) message.textContent = en ? `Player ${player} clicked: the server passed the click on to both screens.` : `Le joueur ${player} a cliqué : le serveur a transmis le clic aux deux écrans.`;
+    else message.textContent = en ? `Player ${player} clicked, but the other screen did not get it.` : `Le joueur ${player} a cliqué, mais l’autre écran n’a rien reçu.`;
+  };
+  box.addEventListener('change', () => {
+    for (const view of views) show(view, 'home');
+    message.textContent = '';
+  });
+  for (const view of views) show(view, 'home');
+  screenDemo.hidden = false;
+}
