@@ -18,6 +18,7 @@ h3 { font-size:1.35rem; }
 p { margin:0 0 1rem; max-width:62ch; }
 .wrap { width:min(1180px, 100% - 2.5rem); margin-inline:auto; }
 .lead { font-size:clamp(1.2rem, 2vw, 1.45rem); line-height:1.4; }
+.status { display:inline-block; margin:0 0 1rem; padding:.3rem .8rem; border:2px solid var(--accent); border-radius:4px; color:var(--accent); font-weight:700; }
 .facts, figcaption, .credits { color:var(--soft); }
 .skip { position:absolute; left:-999px; z-index:3; background:#fff; color:#1f2038; padding:.75rem 1rem; }
 .skip:focus { left:1rem; top:1rem; }
