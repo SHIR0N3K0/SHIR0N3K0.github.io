@@ -198,6 +198,11 @@ svg .no { stroke:var(--soft); stroke-width:3; }
 .heaven { text-decoration:none; }
 .heaven h3 { margin-top:1rem; text-decoration:underline; text-underline-offset:.2em; }
 .profile { --bg:#fbfbfd; }
+.profile h3 { margin-top:2.2rem; }
+.profile h3 + .skills, .profile h3 + p { margin-top:.8rem; }
+.soft { margin:.8rem 0 0; padding-left:1.2em; columns:2; column-gap:2.5rem; }
+.soft li { break-inside:avoid; margin-bottom:.5rem; }
+@media (max-width:700px) { .soft { columns:1; } }
 .profile .split { grid-template-columns:minmax(0,.62fr) minmax(0,1fr); align-items:start; }
 .skills { margin:2rem 0 0; display:grid; gap:1rem; }
 .skills div { display:grid; grid-template-columns:10rem minmax(0,1fr); gap:.25rem 1.5rem; }
