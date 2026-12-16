@@ -34,7 +34,7 @@
     <figcaption>Les morceaux rejoignent leur place autour du personnage.</figcaption>
   </figure>
   <nav class="toc" aria-label="Mécaniques présentées">
-    <p class="lead">C’était ma première utilisation de Chaos. Voici les étapes de l’effet :</p>
+    <p class="lead">Je voulais recréer une mécanique de déplacement vue dans plusieurs jeux. C’était ma première utilisation de Chaos. Voici les étapes de l’effet :</p>
     <ul><li><a href="#fracture">Découper la route</a></li><li><a href="#place">Retrouver la place de chaque morceau</a></li><li><a href="#distance">Réagir à la distance du joueur</a></li><li><a href="#mouvement">Le mouvement des morceaux</a></li></ul>
   </nav>
 
@@ -52,7 +52,7 @@
   <section class="mech" id="place">
     <div class="mech-text">
       <h2>Retrouver la place de chaque morceau</h2>
-<p>Une fois exportés, les morceaux doivent retrouver leur place dans le niveau. Cette information est dans l’objet Chaos, où chaque morceau est un « os » avec sa position.</p>
+<p>Une fois exportés, les morceaux doivent retrouver leur place dans le niveau. Cette information est dans l’objet Chaos, où chaque morceau est un « os » avec sa position.</p>
 <p>Une fonction C++ lit ces positions et les range par numéro, dans les coordonnées du monde. Le Blueprint retrouve ensuite le bon mesh grâce au numéro à la fin de son nom, et le place au bon endroit.</p>
     </div>
     <div class="mech-visual">
@@ -93,7 +93,7 @@ for (int32 BoneIndex = 1; BoneIndex &lt; LocalTransforms.Num(); ++BoneIndex)
   </section>
 
 
-  <p class="next"><a href="pimp-my-styx.html">Projet suivant : Pimp My Styx</a></p>
+  <p class="next"><a href="mining-and-defense.html">Projet suivant : Mining and Defense</a></p>
 </main>
 <footer id="contact">
   <div class="wrap">

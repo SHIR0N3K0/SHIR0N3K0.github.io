@@ -11,7 +11,7 @@ if (!calm && 'IntersectionObserver' in window) {
       }
     }
   }, { threshold: 0.5 });
-  for (const video of document.querySelectorAll('video')) {
+  for (const video of document.querySelectorAll('video:not([data-sound])')) {
     // Une pause faite par le visiteur est respectée quand il revient sur la vidéo.
     video.addEventListener('pause', () => {
       if (video.dataset.auto) delete video.dataset.auto; else video.dataset.stopped = '1';
@@ -173,4 +173,116 @@ if (road) {
   position.addEventListener('input', draw);
   radius.addEventListener('input', draw);
   draw();
+}
+
+// Une seule vidéo avec du son à la fois.
+const sounds = document.querySelectorAll('video[data-sound]');
+for (const video of sounds) {
+  video.addEventListener('play', () => { for (const other of sounds) if (other !== video) other.pause(); });
+}
+
+// Destinations de Pimp My Styx : positions relevées dans la carte du jeu (unités Unreal, 100 = 1 m), même règle que APassengerManager.
+const mapDemo = document.getElementById('mapdemo');
+if (mapDemo) {
+  const SPAWNS = [[16189,-29001,100],[24118,-15157,100],[22900,7400,100],[11900,13500,100],[3448,10787,133],[-17200,8600,100],[-25000,-6400,100],[-25909,-14666,135],[-25660,-23650,100],[-17150,-27620,200],[440,-31370,270]];
+  const DESTS = [[21064,-21107,200],[21400,12100,100],[7400,13400,100],[-24712,7500,140],[-28398,-1700,143],[-22820,-27985,144],[-5240,-32840,280],[13007,-29064,200],[-2060,-10890,4010],[-1079,-10061,4011]];
+  const toImage = ([x, y]) => [346 + (24118 - x) * .01387 - 180, 80 + (13500 - y) * .01375];
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 1030 789');
+  svg.setAttribute('aria-hidden', 'true');
+  mapDemo.querySelector('img').after(svg);
+  mapDemo.querySelector('.map-ui').hidden = false;
+  const add = (name, attrs) => {
+    const el = document.createElementNS(NS, name);
+    for (const key in attrs) el.setAttribute(key, attrs[key]);
+    svg.append(el);
+    return el;
+  };
+  const slider = document.getElementById('mapdist'), out = document.getElementById('mapout'), message = document.getElementById('mapmsg');
+  let from = 2, won = -1;
+  const farEnough = i => Math.hypot(...DESTS[i].map((v, k) => v - SPAWNS[from][k])) >= slider.value * 100;
+
+  const draw = () => {
+    svg.replaceChildren();
+    out.textContent = `${slider.value} m`;
+    const [x1, y1] = toImage(SPAWNS[from]);
+    const state = DESTS.map((_, i) => (farEnough(i) ? '' : ' far') + (i === won ? ' won' : ''));
+    DESTS.forEach((d, i) => { const [x2, y2] = toImage(d); add('line', { x1, y1, x2, y2, class: state[i] }); });
+    DESTS.forEach((d, i) => {
+      const [cx, cy] = toImage(d);
+      add('circle', { cx, cy, r: 15, class: 'pt' + state[i] });
+      if (!farEnough(i)) add('path', { d: `M${cx - 6} ${cy - 6}l12 12m0-12l-12 12`, class: 'cross' });
+    });
+    SPAWNS.forEach((s, i) => {
+      const [cx, cy] = toImage(s);
+      add('circle', { cx, cy, r: i === from ? 20 : 11, class: 'spawn' + (i === from ? ' on' : '') })
+        .addEventListener('click', () => pick(i));
+    });
+    const count = DESTS.filter((_, i) => farEnough(i)).length, s = count > 1 ? 's' : '';
+    if (won < 0) message.textContent = en ? `${count} of 10 destinations possible.` : `${count} destination${s} possible${s} sur 10.`;
+  };
+  const pick = i => { from = i; won = -1; draw(); };
+  slider.addEventListener('input', () => { won = -1; draw(); });
+  document.getElementById('mapnext').addEventListener('click', () => pick((from + 1) % SPAWNS.length));
+  document.getElementById('mapdraw').addEventListener('click', () => {
+    let tries = 0;
+    won = -1;
+    while (tries < 30 && won < 0) {
+      tries++;
+      const i = Math.floor(Math.random() * DESTS.length);
+      if (farEnough(i)) won = i;
+    }
+    draw();
+    const s = tries > 1 ? 's' : '';
+    if (won < 0) message.textContent = en ? 'No destination found after 30 attempts.' : 'Aucune destination trouvée après 30 essais.';
+    else message.textContent = en ? `Destination found in ${tries} attempt${s}.` : `Destination trouvée en ${tries} essai${s}.`;
+  });
+  draw();
+}
+
+// Mine de Mining and Defense : mêmes chances que DT_Breakable et même tirage que BP_BreakableManager.
+const mineDemo = document.getElementById('minedemo');
+if (mineDemo) {
+  const ROCKS = [
+    { name: en ? 'Stone' : 'Pierre', chance: 40, strength: 10, color: '#959595' },
+    { name: en ? 'Iron' : 'Fer', chance: 29, strength: 20, color: '#595959' },
+    { name: en ? 'Gold' : 'Or', chance: 15, strength: 40, color: '#f5d800' },
+    { name: en ? 'Platinum' : 'Platine', chance: 10, strength: 80, color: '#ffffff' },
+    { name: en ? 'Diamond' : 'Diamant', chance: 5, strength: 160, color: '#3fc6ee' },
+    { name: en ? 'Ruby' : 'Rubis', chance: 1, strength: 200, color: '#ee2a1c' },
+  ];
+  const STRENGTH = [20, 40, 80, 160, 200];
+  const field = mineDemo.querySelector('.rocks'), counts = mineDemo.querySelector('.counts');
+  const level = document.getElementById('minelvl'), out = document.getElementById('mineout'), message = document.getElementById('minemsg');
+  let mine = [];
+
+  const drawRock = () => {
+    const result = Math.floor(Math.random() * 101);
+    let total = 0;
+    return ROCKS.find(rock => (total += rock.chance) >= result);
+  };
+  const draw = () => {
+    const strength = STRENGTH[level.value - 1];
+    out.textContent = en ? `${level.value} (strength ${strength})` : `${level.value} (force ${strength})`;
+    field.replaceChildren(...mine.map(rock => {
+      const el = document.createElement('i');
+      el.style.setProperty('--c', rock.color);
+      if (rock.strength > strength) el.className = 'hard';
+      return el;
+    }));
+    counts.replaceChildren(...ROCKS.map(rock => {
+      const li = document.createElement('li');
+      li.style.setProperty('--c', rock.color);
+      li.textContent = `${rock.name} ${mine.filter(r => r === rock).length}`;
+      return li;
+    }));
+    const ok = mine.filter(rock => rock.strength <= strength).length, s = ok > 1 ? 's' : '';
+    message.textContent = en ? `${ok} of 24 rocks can be mined.` : `${ok} rocher${s} sur 24 à portée du joueur.`;
+  };
+  const newDay = () => { mine = Array.from({ length: 24 }, drawRock); draw(); };
+  level.addEventListener('input', draw);
+  document.getElementById('mineday').addEventListener('click', newDay);
+  mineDemo.hidden = false;
+  newDay();
 }

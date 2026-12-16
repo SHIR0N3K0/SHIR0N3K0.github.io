@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mining and Defense, Evan Rosa Leites</title>
+<meta name="description" content="Un survivant protège le dernier mur de l’humanité : il mine le jour et repousse les zombies la nuit.">
+<meta property="og:title" content="Mining and Defense, Evan Rosa Leites">
+<meta property="og:description" content="Un survivant protège le dernier mur de l’humanité : il mine le jour et repousse les zombies la nuit.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="page mining">
+<a class="skip" href="#contenu">Aller au contenu</a>
+<nav class="bar wrap" aria-label="Navigation principale">
+  <a href="../index.html#mining-and-defense">Tous les projets</a>
+  <a href="#contact">Contact</a>
+  <a class="lang" href="../en/projects/mining-and-defense.html" lang="en" hreflang="en">English</a>
+</nav>
+<main class="wrap" id="contenu">
+  <header class="head">
+    <h1>Mining and Defense</h1>
+    <div>
+      <p class="lead">Un survivant protège le dernier mur de l’humanité : il mine le jour et repousse les zombies la nuit.</p>
+      <p class="facts">Projet d’équipe, 2026. Jeu solo sur PC. Unreal Engine 5.6, Blueprints.</p>
+      <p class="actions"><a class="btn" href="https://github.com/SHIR0N3K0/MiningAndDefense">Voir le projet sur GitHub</a></p>
+    </div>
+  </header>
+  <figure class="main-media">
+    <img src="../media/mining-titre.jpg" alt="Vue depuis la tourelle : des zombies avancent vers le mur entre quatre canons" width="1600" height="900">
+    <figcaption>Les zombies vus depuis la tourelle, avec ses quatre canons.</figcaption>
+  </figure>
+  <nav class="toc" aria-label="Mécaniques présentées">
+    <p class="lead">Les parties dont je me suis occupé, et comment elles fonctionnent :</p>
+    <ul><li><a href="#cycle">Le jour et la nuit</a></li><li><a href="#mine">La mine</a></li><li><a href="#boutiques">Les trois boutiques</a></li><li><a href="#tourelle">La tourelle</a></li><li><a href="#camera">Deux façons de voir</a></li><li><a href="#interface">Le HUD et les menus</a></li></ul>
+  </nav>
+
+  <section class="mech" id="cycle">
+    <div class="mech-text">
+      <h2>Le jour et la nuit</h2>
+<p>Le jeu alterne deux phases. Le jour, le joueur descend dans la mine et dépense ce qu’il a trouvé dans trois boutiques. La nuit, les zombies attaquent le mur et il utilise la tourelle qu’il vient d’améliorer. Plus la journée est bien employée, plus la nuit est facile.</p>
+<p>Une journée complète dure 3 minutes : chaque seconde réelle fait avancer l’horloge de 8 minutes. La partie commence à 6 h. À 20 h, une annonce prévient que l’attaque arrive, pour que le joueur ait le temps de remonter. À minuit, le numéro de la nuit augmente.</p>
+<p>Les vagues ont été commencées par d’autres membres de l’équipe. J’ai ensuite corrigé leur fonctionnement, ainsi que celui des zombies et du mur.</p>
+    </div>
+    <div class="mech-visual">
+<figure><a href="../media/mining-jour-nuit.jpg"><img loading="lazy" src="../media/mining-jour-nuit.jpg" alt="À gauche, le personnage mine un rocher. À droite, les canons de la tourelle." width="712" height="406"></a><figcaption>Le jour dans la mine, la nuit à la tourelle.</figcaption></figure>
+<figure><ol class="flow loop"><li><b>6 h</b><span>la mine se remplit à nouveau</span></li><li><b>La journée</b><span>miner, échanger, améliorer</span></li><li><b>20 h</b><span>annonce de l’attaque</span></li><li><b>La nuit</b><span>défendre le mur à la tourelle</span></li></ol><p class="note">Si le mur n’a plus de points de vie, la partie est perdue.</p></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="mine">
+    <div class="mech-text">
+      <h2>La mine</h2>
+<p>Chaque matin, la mine est vidée puis remplie de nouveaux rochers. Ils prennent place sur des emplacements posés dans le niveau, tirés au hasard et jamais utilisés deux fois.</p>
+<p>Pour choisir la ressource, le jeu tire un nombre et parcourt une Data Table en additionnant les chances jusqu’à le dépasser. Pour régler la rareté ou la dureté d’une ressource, il suffit donc de modifier une ligne du tableau.</p>
+<p>Pour miner, on maintient le clic sur un rocher et une jauge se remplit. Si le personnage n’est pas assez fort, il ne se passe rien : la force demandée est affichée au-dessus du rocher.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Valeurs par ressource"><table><thead><tr><th scope="col">Ressource</th><th scope="col">Chance</th><th scope="col">Force</th><th scope="col">Durée</th></tr></thead><tbody><tr><th scope="row">Pierre</th><td>40 %</td><td>10</td><td>1 s</td></tr><tr><th scope="row">Fer</th><td>29 %</td><td>20</td><td>1 s</td></tr><tr><th scope="row">Or</th><td>15 %</td><td>40</td><td>1,5 s</td></tr><tr><th scope="row">Platine</th><td>10 %</td><td>80</td><td>2 s</td></tr><tr><th scope="row">Diamant</th><td>5 %</td><td>160</td><td>3 s</td></tr><tr><th scope="row">Rubis</th><td>1 %</td><td>200</td><td>3 s</td></tr></tbody></table></div>
+    </div>
+    <div class="mech-visual">
+<figure><div class="minedemo" id="minedemo" hidden><div class="rocks" aria-hidden="true"></div><ul class="legend counts"></ul>
+<label for="minelvl">Niveau de minage : <output id="mineout" for="minelvl"></output></label><input type="range" id="minelvl" min="1" max="5" value="1">
+<p class="actions"><button class="btn" type="button" id="mineday">Nouveau jour</button></p><p id="minemsg" role="status"></p></div>
+<figcaption>Le même tirage que dans le jeu, ici avec 24 rochers. Les rochers estompés sont encore trop durs.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="boutiques">
+    <div class="mech-text">
+      <h2>Les trois boutiques</h2>
+<p>Elles donnent un but à ce qu’on ramène de la mine. La première échange une ressource contre une autre, la deuxième améliore la tourelle, la troisième améliore le minage. Le jeu se met en pause dès qu’une boutique est ouverte, pour laisser le temps de réfléchir.</p>
+<p>Les boutons restent noirs tant qu’il manque des ressources, et chaque amélioration montre les valeurs avant et après.</p>
+<p>Côté minage, chaque niveau donne juste assez de force pour casser la ressource suivante. Le bonus est la chance d’obtenir deux ressources au lieu d’une. Le dernier niveau coûte un rubis, trop dur à miner avant de l’avoir : il faut donc passer par la boutique d’échange.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Niveaux de minage"><table><thead><tr><th scope="col">Niveau</th><th scope="col">Force</th><th scope="col">Vitesse</th><th scope="col">Bonus</th><th scope="col">Prix</th></tr></thead><tbody><tr><th scope="row">1</th><td>20</td><td>× 1</td><td>0 %</td><td>—</td></tr><tr><th scope="row">2</th><td>40</td><td>× 1,2</td><td>20 %</td><td>3 fer</td></tr><tr><th scope="row">3</th><td>80</td><td>× 1,2</td><td>40 %</td><td>2 or, 2 fer</td></tr><tr><th scope="row">4</th><td>160</td><td>× 1,3</td><td>60 %</td><td>3 platine, 4 or</td></tr><tr><th scope="row">5</th><td>200</td><td>× 1,5</td><td>80 %</td><td>2 diamants, 1 rubis</td></tr></tbody></table></div>
+    </div>
+    <div class="mech-visual">
+<figure><a href="../media/mining-echange.jpg"><img loading="lazy" src="../media/mining-echange.jpg" alt="Boutique d’échange : cinq conversions avec leur prix" width="720" height="386"></a><figcaption>L’échange, de la pierre jusqu’au rubis.</figcaption></figure>
+<figure><a href="../media/mining-tourelle.jpg"><img loading="lazy" src="../media/mining-tourelle.jpg" alt="Boutique de la tourelle : puissance, cadence et nombre de canons avant et après" width="720" height="386"></a><figcaption>L’amélioration de la tourelle.</figcaption></figure>
+<figure><a href="../media/mining-minage.jpg"><img loading="lazy" src="../media/mining-minage.jpg" alt="Boutique de minage : force, vitesse et bonus avant et après" width="720" height="386"></a><figcaption>L’amélioration du minage.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="tourelle">
+    <div class="mech-text">
+      <h2>La tourelle</h2>
+<p>Les zombies arrivent de plus en plus nombreux. La tourelle doit pouvoir suivre, et chaque amélioration doit se voir : des canons s’ajoutent, jusqu’à quatre.</p>
+<p>Quand le joueur s’y installe, la caméra passe en vue tourelle et l’angle de tir est limité vers l’avant. Un rayon part du centre de l’écran pour trouver le point visé. Chaque canon tire vers ce point, ce qui garde les tirs justes même s’ils ne partent pas du centre.</p>
+<p>Les canons ne tirent pas tous en même temps : le délai entre deux tirs est divisé par leur nombre, et ils se relaient. Au niveau 6, les balles deviennent explosives. Chaque zombie n’est alors touché qu’une fois par explosion.</p>
+    </div>
+    <div class="mech-visual">
+<figure><div class="scroll" tabindex="0" role="region" aria-label="Niveaux de la tourelle"><table><thead><tr><th scope="col">Niveau</th><th scope="col">Dégâts</th><th scope="col">Tirs/s</th><th scope="col">Canons</th><th scope="col">Prix</th></tr></thead><tbody><tr><th scope="row">1</th><td>10</td><td>0,8</td><td>1</td><td>—</td></tr><tr><th scope="row">2</th><td>20</td><td>1,4</td><td>1</td><td>20 fer</td></tr><tr><th scope="row">3</th><td>30</td><td>1,8</td><td>2</td><td>3 or, 1 fer</td></tr><tr><th scope="row">4</th><td>50</td><td>2,3</td><td>2</td><td>2 platine, 3 or</td></tr><tr><th scope="row">5</th><td>70</td><td>2,6</td><td>3</td><td>3 diamants, 1 platine</td></tr><tr><th scope="row">6</th><td>120</td><td>3</td><td>4</td><td>4 diamants, 1 rubis</td></tr></tbody></table></div><figcaption>Le nombre de tirs par seconde est donné pour un canon.</figcaption></figure>
+<figure><ol class="flow loop"><li><b>Rayon depuis la caméra</b><span>trouve le point visé</span></li><li><b>Canon 1</b><span>tire vers ce point</span></li><li><b>Canons suivants</b><span>à leur tour, avec un délai régulier</span></li></ol></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="camera">
+    <div class="mech-text">
+      <h2>Deux façons de voir</h2>
+<p>On ne joue pas de la même manière en surface et sous terre. Dehors, la caméra est à la place du personnage. Dans la mine, elle passe au-dessus de lui : on voit mieux les rochers autour et on vise à la souris.</p>
+<p>Au passage de la porte, une animation couvre l’écran pendant que le personnage est déplacé, puis les commandes changent. Sous terre, il se tourne vers le curseur et sa lampe s’allume.</p>
+<p>La caméra suit le joueur, mais reste dans une zone dessinée dans l’éditeur, pour ne pas montrer l’extérieur du décor. Comme on peut alors se perdre, un marqueur indique la sortie : sur la porte quand elle est visible, sinon au bord de l’écran avec une flèche.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>Porte de la mine</b><span>l’écran est couvert</span></li><li><b>Déplacement</b><span>0,15 s plus tard, le personnage est dans la mine</span></li><li><b>Nouvelle caméra</b><span>transition d’une demi-seconde, vue de dessus</span></li><li><b>Nouvelles commandes</b><span>curseur visible, lampe allumée</span></li></ol><p class="note">La sortie fait le chemin inverse.</p></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="interface">
+    <div class="mech-text">
+      <h2>Le HUD et les menus</h2>
+<p>Le HUD garde toujours l’essentiel à l’écran : l’heure, la nuit en cours, les ressources et la vie du mur. Les commandes affichées changent selon que le joueur est à pied, dans la mine ou à la tourelle, et le viseur n’apparaît qu’à la tourelle.</p>
+<p>J’ai aussi fait le menu principal, le menu pause et l’écran de fin, ainsi que l’intégration des sons de la tourelle et du minage.</p>
+    </div>
+    <div class="mech-visual">
+<figure><ol class="flow "><li><b>À pied</b><span>se déplacer, interagir</span></li><li><b>Dans la mine</b><span>se déplacer, maintenir le clic pour miner</span></li><li><b>À la tourelle</b><span>viser, tirer, quitter la tourelle</span></li></ol></figure>
+    </div>
+  </section>
+
+
+  <p class="next"><a href="pimp-my-styx.html">Projet suivant : Pimp My Styx</a></p>
+</main>
+<footer id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p><a class="mail" href="mailto:evanleites@yahoo.com">evanleites@yahoo.com</a></p>
+    <p class="social">
+      <a href="https://www.linkedin.com/in/evan-rosa-leites-a03a1a389">LinkedIn</a>
+      <a href="https://github.com/SHIR0N3K0">GitHub</a>
+      <a href="https://waiuni.itch.io">itch.io</a>
+      <a href="../cv/EvanRosaLeites_CV_FR.pdf" download>CV (PDF)</a>
+    </p>
+    <p>Béziers, France</p>
+  </div>
+</footer>
+<script src="../script.js"></script>
+</body>
+</html>

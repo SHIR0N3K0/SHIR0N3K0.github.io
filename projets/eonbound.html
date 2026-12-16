@@ -31,17 +31,17 @@
   </header>
   <figure class="main-media">
     <video src="../media/eonbound.mp4" poster="../media/eon-poster.jpg" preload="none" width="1280" height="720" controls muted loop playsinline aria-label="Combat dans le prototype d’EonBound"></video>
-    <figcaption>Prototype : je travaille d’abord les systèmes, les décors et les personnages sont provisoires.</figcaption>
+    <figcaption>Prototype : je travaille d’abord les systèmes, les décors et les personnages sont provisoires.</figcaption>
   </figure>
   <nav class="toc" aria-label="Mécaniques présentées">
-    <p class="lead">Le projet est en cours. Voici les systèmes déjà en place :</p>
+    <p class="lead">Le projet est en cours. Voici les systèmes déjà en place :</p>
     <ul><li><a href="#etats">Le déroulé d’un combat</a></li><li><a href="#tours">L’ordre des tours</a></li><li><a href="#ciblage">Le ciblage</a></li><li><a href="#camera">La caméra de combat</a></li><li><a href="#degats">Les dégâts</a></li><li><a href="#cooldowns">Les cooldowns en tours</a></li></ul>
   </nav>
 
   <section class="mech" id="etats">
     <div class="mech-text">
       <h2>Le déroulé d’un combat</h2>
-<p>Dans un combat au tour par tour, les bugs viennent souvent d’une action lancée au mauvais moment : attaquer pendant l’animation d’un ennemi, par exemple. Le combat est donc une machine à états, et il n’est que dans un seul état à la fois.</p>
+<p>Dans un combat au tour par tour, les bugs viennent souvent d’une action lancée au mauvais moment : attaquer pendant l’animation d’un ennemi, par exemple. Le combat est donc une machine à états, et il n’est que dans un seul état à la fois.</p>
 <p>Chaque demande du joueur vérifie d’abord l’état en cours et est ignorée si ce n’est pas le moment. Quand une compétence a fini de jouer, elle prévient le gestionnaire, qui vérifie si une équipe est vaincue avant de passer au combattant suivant.</p>
     </div>
     <div class="mech-visual">
@@ -94,14 +94,14 @@
 	return BestIndex;
 }</code></pre>
 </details>
-<figure><video src="../media/eon-tours.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="La liste des prochains tours se met à jour pendant le combat"></video><figcaption>Dans le jeu, la liste est en haut à gauche : alliés en vert, ennemis en rouge.</figcaption></figure>
+<figure><video src="../media/eon-tours.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="La liste des prochains tours se met à jour pendant le combat"></video><figcaption>Dans le jeu, la liste est en haut à gauche : alliés en vert, ennemis en rouge.</figcaption></figure>
     </div>
   </section>
 
   <section class="mech" id="ciblage">
     <div class="mech-text">
       <h2>Le ciblage</h2>
-<p>Une attaque simple, une attaque de zone et un soin n’ont pas les mêmes cibles. Plutôt que d’écrire un cas par compétence, chaque compétence décrit sa cible avec trois réglages : l’équipe visée, la forme et le nombre maximum de cibles.</p>
+<p>Une attaque simple, une attaque de zone et un soin n’ont pas les mêmes cibles. Plutôt que d’écrire un cas par compétence, chaque compétence décrit sa cible avec trois réglages : l’équipe visée, la forme et le nombre maximum de cibles.</p>
 <p>Une première pression sur la touche ouvre le ciblage et affiche des marqueurs sur les personnages touchés. La même touche confirme, une autre change de compétence. Par défaut, le jeu vise un ennemi vivant, ou l’allié qui a le moins de vie pour une compétence de soutien.</p>
     </div>
     <div class="mech-visual">
@@ -113,18 +113,18 @@
   <section class="mech" id="camera">
     <div class="mech-text">
       <h2>La caméra de combat</h2>
-<p>La caméra doit montrer qui agit et qui est visé, quelle que soit la compétence. Chaque compétence a donc son propre cadrage : où se placer, quoi regarder, l’angle de vue et la durée du mouvement.</p>
-<p>Quand le joueur change de cible, la caméra se tourne un peu vers elle, d’un quart seulement par défaut, pour garder toute la scène à l’écran. Chaque mouvement part de la position actuelle de la caméra : si le joueur change d’avis en route, elle repart de là où elle est, sans saut.</p>
+<p>La caméra doit montrer qui agit et qui est visé, quelle que soit la compétence. Chaque compétence a donc son propre cadrage : où se placer, quoi regarder, l’angle de vue et la durée du mouvement.</p>
+<p>Quand le joueur change de cible, la caméra se tourne un peu vers elle, d’un quart seulement par défaut, pour garder toute la scène à l’écran. Chaque mouvement part de la position actuelle de la caméra : si le joueur change d’avis en route, elle repart de là où elle est, sans saut.</p>
     </div>
     <div class="mech-visual">
-<figure><video src="../media/eon-camera.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="La caméra passe derrière le personnage puis revient"></video><figcaption>Une compétence sur un allié : la caméra se place, puis revient à la vue d’ensemble.</figcaption></figure>
+<figure><video src="../media/eon-camera.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="La caméra passe derrière le personnage puis revient"></video><figcaption>Une compétence sur un allié : la caméra se place, puis revient à la vue d’ensemble.</figcaption></figure>
     </div>
   </section>
 
   <section class="mech" id="degats">
     <div class="mech-text">
       <h2>Les dégâts</h2>
-<p>Soustraire la défense aux dégâts pose un problème : avec assez de défense, plus rien ne fait mal. J’utilise donc une division. Chaque point de défense aide, mais on ne devient jamais invincible.</p>
+<p>Soustraire la défense aux dégâts pose un problème : avec assez de défense, plus rien ne fait mal. J’utilise donc une division. Chaque point de défense aide, mais on ne devient jamais invincible.</p>
 <p>La compétence calcule l’attaque et le coup critique, puis les envoie à la cible avec un Gameplay Effect. C’est la cible qui applique sa propre défense. Elle affiche ensuite le nombre de dégâts et gagne de l’énergie pour son ultime.</p>
     </div>
     <div class="mech-visual">
@@ -135,7 +135,7 @@
   <section class="mech" id="cooldowns">
     <div class="mech-text">
       <h2>Les cooldowns en tours</h2>
-<p>Le Gameplay Ability System compte les cooldowns en secondes. Dans un jeu au tour par tour, le temps réel ne veut rien dire : un joueur peut réfléchir une minute.</p>
+<p>Le Gameplay Ability System compte les cooldowns en secondes. Dans un jeu au tour par tour, le temps réel ne veut rien dire : un joueur peut réfléchir une minute.</p>
 <p>J’ai gardé les effets et les tags d’Unreal. À côté, une liste retient le nombre de tours restants. Elle avance au début du tour du personnage concerné, et l’effet est retiré quand elle arrive à zéro.</p>
     </div>
     <div class="mech-visual">
@@ -157,7 +157,7 @@
   </section>
 
 
-  <p class="next"><a href="turbine.html">Projet suivant : Turbine</a></p>
+  <p class="next"><a href="turbine.html">Projet suivant : Turbine</a></p>
 </main>
 <footer id="contact">
   <div class="wrap">

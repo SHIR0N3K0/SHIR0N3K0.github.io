@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pimp My Styx, Evan Rosa Leites</title>
-<meta name="description" content="Un jeu de course arcade inspiré de Crazy Taxi : on embarque des passagers sur le Styx et on les dépose avant la fin du temps.">
+<meta name="description" content="Un jeu de course arcade inspiré de Crazy Taxi : on embarque des passagers sur le Styx et on les dépose avant la fin du temps.">
 <meta property="og:title" content="Pimp My Styx, Evan Rosa Leites">
-<meta property="og:description" content="Un jeu de course arcade inspiré de Crazy Taxi : on embarque des passagers sur le Styx et on les dépose avant la fin du temps.">
+<meta property="og:description" content="Un jeu de course arcade inspiré de Crazy Taxi : on embarque des passagers sur le Styx et on les dépose avant la fin du temps.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +24,7 @@
   <header class="head">
     <h1><img src="../media/styx-logo.png" alt="Pimp My Styx" width="1920" height="646"></h1>
     <div>
-      <p class="lead">Un jeu de course arcade inspiré de Crazy Taxi : on embarque des passagers sur le Styx et on les dépose avant la fin du temps.</p>
+      <p class="lead">Un jeu de course arcade inspiré de Crazy Taxi : on embarque des passagers sur le Styx et on les dépose avant la fin du temps.</p>
       <p class="facts">Terminé, environ 1 an de développement. Équipe de 5. Unreal Engine 5.6, C++ et Blueprints, Perforce.</p>
       <p class="actions"><a class="btn" href="https://cookiecraft.itch.io/pimp-my-styx">Jouer sur itch.io</a></p>
     </div>
@@ -34,51 +34,89 @@
     <figcaption>Le tutoriel du jeu. Les flèches vertes guident vers le premier passager.</figcaption>
   </figure>
   <nav class="toc" aria-label="Mécaniques présentées">
-    <p class="lead">Les parties dont je me suis occupé, et comment elles fonctionnent :</p>
-    <ul><li><a href="#livraison">La boucle de livraison</a></li><li><a href="#types">Trois types de passagers</a></li><li><a href="#tutoriel">Le tutoriel</a></li><li><a href="#voix">Les voix des passagers</a></li><li><a href="#radio">La radio du bateau</a></li><li><a href="#optimisation">L’optimisation : collisions et lumières</a></li><li><a href="#precompilation">La précompilation des shaders</a></li><li><a href="#hud">Le HUD</a></li></ul>
+    <p class="lead">Les parties dont je me suis occupé, et comment elles fonctionnent :</p>
+    <ul><li><a href="#livraison">La boucle de livraison</a></li><li><a href="#types">Trois types de passagers</a></li><li><a href="#pointeur">Le pointeur</a></li><li><a href="#retours">Prévenir le joueur</a></li><li><a href="#tornades">Les tornades</a></li><li><a href="#tutoriel">Le tutoriel</a></li><li><a href="#voix">Les voix des passagers</a></li><li><a href="#radio">La radio du bateau</a></li><li><a href="#optimisation">L’optimisation : collisions et lumières</a></li><li><a href="#precompilation">La précompilation des shaders</a></li><li><a href="#hud">Le HUD</a></li></ul>
   </nav>
 
   <section class="mech" id="livraison">
     <div class="mech-text">
       <h2>La boucle de livraison</h2>
-<p>Tout le jeu repose sur un cycle court : trouver un passager, ralentir pour le prendre, foncer vers sa destination, recommencer. Il faut donc toujours des passagers disponibles, mais jamais deux au même endroit.</p>
-<p>Un <code>PassengerManager</code> en C++ garde deux listes : les points d’apparition libres et les points occupés. Quand une course se termine, son point redevient libre et un autre est tiré au hasard. Les points de départ et d’arrivée se déplacent à la souris dans l’éditeur, sans toucher au code.</p>
-<p>Pour monter, le passager vérifie trois choses : le bateau est dans sa zone, il roule assez lentement et personne n’est déjà à bord. Si le joueur arrive trop vite, le HUD lui demande de ralentir. Avec l’objet grappin, la zone s’agrandit et la vitesse ne bloque plus.</p>
+<p>Tout le jeu repose sur un cycle court : trouver un passager, ralentir pour le prendre, foncer vers sa destination, recommencer. Il faut donc toujours des passagers disponibles, mais jamais deux au même endroit.</p>
+<p>Un <code>PassengerManager</code> en C++ garde deux listes : les points d’apparition libres et les points occupés. Quand une course se termine, son point redevient libre et un autre est tiré au hasard. Les points de départ et d’arrivée se déplacent à la souris dans l’éditeur, sans toucher au code.</p>
+<p>Pour monter, le passager vérifie trois choses : le bateau est dans sa zone, il roule assez lentement et personne n’est déjà à bord. Avec l’objet grappin, la zone s’agrandit et la vitesse ne bloque plus.</p>
     </div>
     <div class="mech-visual">
 <figure><ol class="flow loop"><li><b>Apparition</b><span>sur un point libre</span></li><li><b>Prise en charge</b><span>dans la zone, lentement, bateau vide</span></li><li><b>Trajet</b><span>un compte à rebours démarre</span></li><li><b>Dépose</b><span>temps, pièces et nitro gagnés</span></li><li><b>Nouveau passager</b><span>sur un autre point libre</span></li></ol><p class="note">Si le compte à rebours arrive à zéro, le passager saute du bateau, la course est perdue et un nouveau passager apparaît.</p></figure>
-<figure><video src="../media/styx-indicateur.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="La flèche au sol indique la direction à suivre"></video><figcaption>Un indicateur guide le joueur vers son objectif.</figcaption></figure>
+<figure><video src="../media/styx-course.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="Une course complète : le passager monte, le bateau fonce et le dépose"></video><figcaption>Une course complète, du cercle bleu au cercle vert.</figcaption></figure>
     </div>
   </section>
 
   <section class="mech" id="types">
     <div class="mech-text">
       <h2>Trois types de passagers</h2>
-<p>Si toutes les courses se valaient, il n’y aurait aucun choix à faire. Il y a donc trois types : plus un passager est rare, mieux il paie, mais moins il laisse de temps pour arriver et moins il rend de nitro.</p>
+<p>Si toutes les courses se valaient, il n’y aurait aucun choix à faire. Il y a donc trois types, pour que chacun puisse viser selon son niveau : plus un passager est rare, mieux il paie, mais moins il laisse de temps pour arriver et moins il rend de nitro.</p>
 <p>Le type est tiré selon des probabilités, puis le manager cherche une destination au hasard. Il refuse celles qui sont trop proches, avec 30 essais au maximum pour ne jamais bloquer le jeu. La distance minimale se règle séparément pour chaque type.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Valeurs par type de passager"><table><thead><tr><th scope="col">Type</th><th scope="col">Chance</th><th scope="col">Délai</th><th scope="col">Temps gagné</th><th scope="col">Pièces</th><th scope="col">Nitro</th></tr></thead><tbody>
 <tr><th scope="row">Bleu</th><td>50 %</td><td>30 s</td><td>10 s</td><td>50</td><td>50</td></tr><tr><th scope="row">Violet</th><td>30 %</td><td>25 s</td><td>15 s</td><td>100</td><td>35</td></tr><tr><th scope="row">Or</th><td>20 %</td><td>20 s</td><td>20 s</td><td>500</td><td>25</td></tr></tbody></table></div>
     </div>
     <div class="mech-visual">
-<figure><svg viewBox="0 0 420 330" role="img" aria-label="Carte vue de dessus : les destinations à moins de 120 mètres du passager sont refusées">
-<circle cx="165" cy="175" r="112" class="dash"/><circle cx="165" cy="175" r="9" class="acc"/><text x="165" y="208" text-anchor="middle">Passager</text>
-<text x="165" y="48" text-anchor="middle">120 m minimum</text>
-<g class="no"><path d="M112 112l14 14m0-14l-14 14M206 108l14 14m0-14l-14 14M98 226l14 14m0-14l-14 14"/></g>
-<path d="M176 171L338 118" class="ln"/><circle cx="348" cy="115" r="11" class="acc"/><text x="412" y="90" text-anchor="end">Destination</text>
-<g class="dots"><circle cx="318" cy="250" r="7"/><circle cx="385" cy="200" r="7"/><circle cx="30" cy="80" r="7"/><circle cx="25" cy="265" r="7"/></g>
-<g class="no"><path d="M70 307l12 12m0-12l-12 12"/></g><text x="92" y="319">trop près, refusée</text></svg><figcaption>Le tirage d’une destination, vu de dessus.</figcaption></figure>
+<figure><div class="mapdemo" id="mapdemo"><div class="map-view"><img src="../media/styx-carte.jpg" alt="Vue de dessus de la carte, avec les points de départ et d’arrivée visibles dans l’éditeur" width="1030" height="789"></div>
+<div class="map-ui" hidden><ul class="legend"><li class="from">Passager</li><li class="yes">Destination possible</li><li class="no">Trop proche, refusée</li></ul>
+<label for="mapdist">Distance minimale : <output id="mapout" for="mapdist"></output></label><input type="range" id="mapdist" min="0" max="450" step="10" value="120">
+<p class="actions"><button class="btn" type="button" id="mapnext">Autre passager</button> <button class="link" type="button" id="mapdraw">Tirer une destination</button></p><p id="mapmsg" role="status"></p></div></div>
+<figcaption>La vraie carte du jeu, avec ses 11 points de départ et ses 10 destinations. Dans le jeu, le minimum est de 120 m.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="pointeur">
+    <div class="mech-text">
+      <h2>Le pointeur</h2>
+<p>La carte est grande et la destination change à chaque passager. Une flèche flotte donc au-dessus du bateau, dans le champ de vision du joueur pendant qu’il conduit.</p>
+<p>À chaque image, la flèche se tourne vers la destination. Sa couleur donne la distance, du vert quand elle est loin au rouge quand elle est proche, avec deux seuils à 200 m et 100 m. Le passage de l’une à l’autre est progressif. Sans passager à bord, elle disparaît.</p>
+<p>Pour trouver un passager, c’est l’inverse : une icône s’affiche au-dessus de lui à moins de 120 m et reste tournée vers le joueur.</p>
+    </div>
+    <div class="mech-visual">
+<figure><video src="../media/styx-pointeur.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="La flèche au-dessus du bateau suit la destination tout au long de la course"></video><figcaption>La flèche est entourée en rouge à plusieurs moments.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="retours">
+    <div class="mech-text">
+      <h2>Prévenir le joueur</h2>
+<p>Deux règles du jeu ne se devinent pas toutes seules : le passager qui refuse de monter et la glace qui ne casse pas. J’ai fait un retour visuel pour chacune.</p>
+<p><b>Ralentir.</b> Un passager ne monte que si le bateau roule assez lentement. Quand on entre dans sa zone, « Slow down » apparaît avec une animation, puis disparaît quand il monte ou quand on repart.</p>
+<p><b>La foreuse.</b> Il faut cet objet pour traverser la glace. Une zone entoure chaque bloc : si le joueur y entre sans la foreuse, une icône barrée s’affiche. Il comprend ainsi que la glace servira plus tard, une fois l’objet obtenu. S’il l’a équipée, la zone est désactivée dès le début de la partie.</p>
+    </div>
+    <div class="mech-visual">
+<figure><video src="../media/styx-ralentir.mp4" preload="metadata" width="1092" height="720" controls muted loop playsinline aria-label="Le bateau traverse la zone trop vite, Slow down s’affiche, puis il revient lentement et le passager monte"></video><figcaption>Trop vite au premier passage, assez lentement au second.</figcaption></figure>
+<figure><video src="../media/styx-foreuse.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="Une icône de foreuse barrée apparaît près de la glace"></video></figure>
+<figure><a href="../media/styx-zone.jpg"><img loading="lazy" src="../media/styx-zone.jpg" alt="Dans l’éditeur, une boîte orange entoure le bloc de glace" width="698" height="520"></a><figcaption>La zone de détection, en orange dans l’éditeur.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="tornades">
+    <div class="mech-text">
+      <h2>Les tornades</h2>
+<p>Dans la zone de Dionysos, les tornades bousculent la trajectoire : elles soulèvent le bateau, le font tourner sur lui-même, puis le projettent à la sortie.</p>
+<p>L’effet dépend de la distance au centre : maximal à moins de 4 m, il diminue jusqu’à disparaître à 14 m. À l’entrée, la tornade retient la direction du bateau, et c’est dans cette direction qu’elle le projette.</p>
+<p>Elles ont deux rôles. Au début, elles gênent le joueur sans trop le ralentir, et peuvent même l’aider à passer un obstacle. Une fois les ailes achetées, elles deviennent un tremplin : le bateau prend de la hauteur et peut survoler une partie de la carte.</p>
+    </div>
+    <div class="mech-visual">
+<figure><video src="../media/styx-tornade.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="Le bateau entre dans une tornade, tourne sur lui-même puis repart"></video><figcaption>Effet visuel de Maxime Boulery.</figcaption></figure>
+<figure><video src="../media/styx-ailes.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="La tornade propulse le bateau au-dessus de la carte, ailes désactivées puis activées"></video><figcaption>L’icône en bas à gauche indique si les ailes sont désactivées (OFF) ou activées (ON).</figcaption></figure>
     </div>
   </section>
 
   <section class="mech" id="tutoriel">
     <div class="mech-text">
       <h2>Le tutoriel</h2>
-<p>Le tutoriel se joue directement dans le niveau, à la première partie. Le temps ne s’écoule pas encore et les passagers sont prévus à l’avance : départ, destination, type et récompense. Le joueur peut donc apprendre sans être pressé.</p>
+<p>Le tutoriel se joue directement dans le niveau, à la première partie. Le temps ne s’écoule pas encore et les passagers sont prévus à l’avance : départ, destination, type et récompense. Le joueur peut donc apprendre sans être pressé.</p>
 <p>Chaque action du jeu annonce l’étape qu’elle valide. Elle ne compte que si c’est exactement la suivante, ce qui évite de sauter une étape en appuyant sur tout. Après la première livraison, les passagers du tutoriel disparaissent, le chrono démarre à 100 secondes et la sauvegarde retient que le tutoriel est fait.</p>
-<p>J’ai aussi écrit en C++ un système plus général, où chaque étape est un Data Asset : un texte, puis soit un délai, soit une action attendue. Un game designer peut composer un tutoriel en remplissant une liste.</p>
+<p>Pour la partie guidage, une seule zone verte se déplace de point en point sur le parcours. Une ligne de flèches relie en permanence le bateau à la zone suivante.</p>
+<p>J’ai aussi écrit en C++ un système plus général, où chaque étape est un Data Asset : un texte, puis soit un délai, soit une action attendue. Un game designer peut composer un tutoriel en remplissant une liste.</p>
     </div>
     <div class="mech-visual">
-<figure><video src="../media/styx-tuto.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="Le tutoriel demande d’utiliser la nitro puis de suivre l’indicateur"></video><figcaption>Utiliser la nitro fait apparaître la route à suivre.</figcaption></figure>
+<figure><video src="../media/styx-tuto.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="Le tutoriel complet du jeu"></video><figcaption>Le tutoriel complet, des commandes à la première livraison.</figcaption></figure>
 <figure><ol class="flow "><li><b>Avancer</b></li><li><b>Freiner</b></li><li><b>Nitro</b></li><li><b>Suivre la route</b></li><li><b>Prendre un passager</b></li><li><b>Le déposer</b></li></ol></figure>
     </div>
   </section>
@@ -86,10 +124,11 @@
   <section class="mech" id="voix">
     <div class="mech-text">
       <h2>Les voix des passagers</h2>
-<p>Le joueur regarde la route, pas le HUD. Les voix lui disent donc où en est sa course : le passager réagit quand il monte, pendant le trajet, à l’arrivée, ou quand le temps est écoulé.</p>
-<p>Chaque passager reçoit une voix parmi quatre à son apparition. Ce numéro est envoyé au son, qui choisit la bonne série de phrases : la même personne garde donc sa voix du début à la fin. Pendant le trajet, une phrase est tirée parmi trois, avec 5 à 20 secondes de silence entre chaque pour ne pas lasser.</p>
+<p>Je voulais que les passagers aient de la présence et du caractère. Leurs voix sont aussi utiles : le joueur regarde la route, pas le HUD. Elles lui disent donc où en est sa course : le passager réagit quand il monte, pendant le trajet, à l’arrivée, ou quand le temps est écoulé.</p>
+<p>Chaque passager reçoit une voix parmi quatre à son apparition. Ce numéro est envoyé au son, qui choisit la bonne série de phrases : la même personne garde donc sa voix du début à la fin. Pendant le trajet, une phrase est tirée parmi trois, avec 5 à 20 secondes de silence entre chaque pour ne pas lasser.</p>
     </div>
     <div class="mech-visual">
+<figure><video src="../media/styx-voix.mp4" preload="metadata" width="1280" height="720" controls playsinline data-sound aria-label="Les quatre Sound Cues des voix, à écouter"></video><figcaption>À écouter avec le son : les quatre Sound Cues des voix.</figcaption></figure>
 <figure><ol class="flow "><li><b>Prise en charge</b><span>une phrase d’accueil</span></li><li><b>Trajet</b><span>3 réactions au hasard, en boucle</span></li><li><b>Arrivée ou retard</b><span>une phrase différente selon le résultat</span></li></ol><p class="note">Les réactions du trajet démarrent quand la phrase d’accueil est terminée, pour que les deux ne se superposent pas.</p></figure>
     </div>
   </section>
@@ -97,22 +136,25 @@
   <section class="mech" id="radio">
     <div class="mech-text">
       <h2>La radio du bateau</h2>
-<p>Comme dans un vrai véhicule, la radio enchaîne musiques, slogans et flash infos, et le joueur peut changer de piste. Elle change aussi selon la zone du Styx où il se trouve.</p>
-<p>Tout est géré dans un seul MetaSound. Chaque zone a sa liste de musiques. Quand un son se termine, le MetaSound regarde son type pour choisir la suite, puis tire une piste au hasard. Un fondu relie deux zones. Le MetaSound renvoie aussi le nom de la piste, que le jeu affiche dans le HUD.</p>
+<p>Comme dans un vrai véhicule, la radio enchaîne musiques, slogans et flash infos, et le joueur peut changer de piste. Chaque zone du Styx a son propre style de musique, ce qui lui donne une identité.</p>
+<p>Tout est géré dans un seul MetaSound. Chaque zone a sa liste de musiques. Quand un son se termine, le MetaSound regarde son type pour choisir la suite, puis tire une piste au hasard. Un fondu relie deux zones. Le MetaSound renvoie aussi le nom du fichier joué. Le jeu cherche le titre correspondant (<code>S_ArcadeDuStyx</code> devient « Styx Arcade ») et l’affiche dans le HUD.</p>
     </div>
     <div class="mech-visual">
+<figure><video src="../media/styx-radio.mp4" preload="metadata" width="1280" height="720" controls playsinline data-sound aria-label="Cinq extraits de la radio, un par zone"></video><figcaption>À écouter avec le son : un extrait par zone, 50 secondes.</figcaption></figure>
+<figure><a href="../media/styx-metasound.jpg"><img loading="lazy" src="../media/styx-metasound.jpg" alt="Graphe MetaSound : un Trigger Select envoie vers un lecteur par zone" width="1886" height="608"></a><figcaption>Une partie du MetaSound : la zone choisit la liste, le lecteur tire une piste et renvoie son nom.</figcaption></figure>
 <figure><ol class="flow loop"><li><b>Zone du joueur</b><span>choisit la liste de musiques</span></li><li><b>Musique</b><span>tirée au hasard dans la liste</span></li><li><b>Slogan ou flash info</b><span>puis retour à la musique</span></li></ol><p class="note">On passe à la suite à la fin du son ou avec le bouton radio.</p></figure>
     </div>
   </section>
 
   <section class="mech" id="optimisation">
     <div class="mech-text">
-      <h2>L’optimisation : collisions et lumières</h2>
-<p>Je me suis occupé de toute cette partie. Le niveau est grand, ouvert et très décoré : il fallait que le jeu reste fluide quand le bateau fonce.</p>
-<p>Un décor que le bateau ne touche jamais n’a pas besoin de collision. Dans la carte finale, 690 éléments de décor sur 1 706 n’en ont aucune. Les limites du parcours sont complétées par 217 volumes simples et invisibles.</p>
+      <h2>L’optimisation : collisions et lumières</h2>
+<p>Je me suis occupé de toute cette partie. Le niveau est grand, ouvert et très décoré : il fallait que le jeu reste fluide quand le bateau fonce.</p>
+<p>Un décor que le bateau ne touche jamais n’a pas besoin de collision. Dans la carte finale, 690 éléments de décor sur 1 706 n’en ont aucune. C’est le cas des rochers derrière les limites du parcours : des murs simples et invisibles arrêtent le bateau avant. La carte compte 217 volumes de ce genre.</p>
 <p>Les ombres coûtent cher, surtout avec plusieurs lampes au même endroit. Sur les 12 lumières ponctuelles de la carte, 10 éclairent sans projeter d’ombre.</p>
     </div>
     <div class="mech-visual">
+<figure><a href="../media/styx-collisions.jpg"><img loading="lazy" src="../media/styx-collisions.jpg" alt="Vue des collisions : murs roses autour de l’arène, rochers sans collision derrière" width="1600" height="827"></a><figcaption>La vue des collisions dans l’éditeur. En rose, les murs invisibles. Derrière, les rochers gardent leur texture car ils n’ont pas de collision.</figcaption></figure>
 <figure><div class="bars"><p>Éléments de décor sans collision <b>690 / 1 706</b></p><div aria-hidden="true"><i style="width:40.4%"></i></div><p>Lumières ponctuelles sans ombre <b>10 / 12</b></p><div aria-hidden="true"><i style="width:83.3%"></i></div></div><figcaption>Relevé dans la carte principale du projet.</figcaption></figure>
     </div>
   </section>
@@ -121,9 +163,10 @@
     <div class="mech-text">
       <h2>La précompilation des shaders</h2>
 <p>La première fois qu’un matériau ou un effet s’affiche, la carte graphique doit préparer son pipeline (PSO). Si cela arrive en pleine course, l’image se fige un instant. J’ai donc déplacé ce travail au lancement du jeu.</p>
-<p>Le jeu s’ouvre sur une carte réservée au chargement. Elle demande à Unreal combien de pipelines il reste à compiler, dix fois par seconde, et fait avancer la barre. Des messages humoristiques accompagnent l’attente. À zéro, le garage s’ouvre.</p>
+<p>Le jeu s’ouvre sur une carte réservée au chargement, où sont réunis les modèles, les matériaux et les effets à préparer. Elle demande à Unreal combien de pipelines il reste à compiler, dix fois par seconde, et fait avancer la barre. Des messages humoristiques accompagnent l’attente. À zéro, le garage s’ouvre. Ce n’est pas la méthode la plus efficace, mais elle évite ces coupures pendant la course.</p>
     </div>
     <div class="mech-visual">
+<figure><video src="../media/styx-chargement.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="L’écran de chargement jusqu’au menu du garage"></video><figcaption>Le lancement du jeu, jusqu’au menu.</figcaption></figure>
 <figure><ol class="flow "><li><b>Lancement</b><span>l’écran de chargement s’affiche</span></li><li><b>Attente de 1 s</b><span>puis lecture du nombre de pipelines à compiler</span></li><li><b>Toutes les 0,1 s</b><span>la barre avance avec ce qui a déjà été compilé</span></li><li><b>Il en reste 0</b><span>2 s plus tard, le garage s’ouvre</span></li></ol><div class="bar-demo" aria-hidden="true"><i></i></div><p class="formula"><code>progression = (départ − restants) / départ</code></p><figcaption>Le nombre restant vient de <code>NumPrecompilingPSOsRemaining</code>, une fonction d’Unreal.</figcaption></figure>
     </div>
   </section>
@@ -131,11 +174,13 @@
   <section class="mech" id="hud">
     <div class="mech-text">
       <h2>Le HUD</h2>
-<p>Gagner de l’argent doit se sentir. Au lieu de changer d’un coup, les compteurs de pièces font défiler des chiffres au hasard, comme une machine à sous, puis s’arrêtent chiffre par chiffre sur la bonne valeur.</p>
-<p>Le HUD affiche aussi le temps restant et le compte à rebours du passager.</p>
+<p>Gagner de l’argent doit se sentir, car il sert ensuite à améliorer ou à décorer le bateau. Les compteurs reprennent l’allure des anciens taximètres. Au lieu de changer d’un coup, les compteurs font défiler des chiffres au hasard, comme une machine à sous, puis s’arrêtent sur le bon montant.</p>
+<p>Deux timers s’en occupent. Le premier tire un chiffre entre 0 et 9 toutes les 0,05 seconde, en boucle, pendant qu’une animation fait bouger les chiffres. Le second se déclenche une seule fois, après 1,5 seconde : il arrête tout et affiche le montant gagné.</p>
+<p>Comme dans un jeu d’arcade, deux chronos mettent la pression : le temps de jeu restant en haut à gauche, et le délai du passager juste à côté du bateau, là où le joueur regarde déjà.</p>
     </div>
     <div class="mech-visual">
-<figure><img loading="lazy" src="../media/styx-2.jpg" alt="Course à pleine vitesse vers des arches, avec un compte à rebours de 11 secondes" width="1600" height="899"></figure>
+<figure><video src="../media/styx-compteur.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="Les chiffres des compteurs défilent puis s’arrêtent sur le montant gagné"></video><figcaption>Le montant de la course en bleu, le total en rouge.</figcaption></figure>
+<figure><a href="../media/styx-chrono.jpg"><img loading="lazy" src="../media/styx-chrono.jpg" alt="Un passager doré à bord, 92 secondes de jeu et 18 secondes pour le déposer" width="1400" height="788"></a><figcaption>92 secondes de jeu restantes, 18 pour déposer ce passager doré.</figcaption></figure>
     </div>
   </section>
 
@@ -144,7 +189,7 @@
     <a href="../media/styx-4.jpg"><img loading="lazy" src="../media/styx-4.jpg" alt="Le bateau file à côté d’un groupe de canards en plastique" width="1600" height="896"></a>
   </div>
   <p class="credits">Avec Thomas Boinet (développement), Shana Begue et Maxime Boulery (game art), Anaïs Disdero (concept art).</p>
-  <p class="next"><a href="eonbound.html">Projet suivant : EonBound</a></p>
+  <p class="next"><a href="eonbound.html">Projet suivant : EonBound</a></p>
 </main>
 <footer id="contact">
   <div class="wrap">

@@ -4,6 +4,7 @@
 .eon     { --bg:#dfe3e6; --ink:#1b262d; --soft:#4b5a63; --line:#1b262d33; --accent:#0d6286; }
 .turbine { --bg:#f0dfdc; --ink:#3a1a1c; --soft:#704a4a; --line:#3a1a1c33; --accent:#a32a18; }
 .road    { --bg:#2d4a78; --ink:#f3f6fb; --soft:#c9d6ea; --line:#ffffff3d; --accent:#f3f6fb; --on-accent:#1d3459; }
+.mining  { --bg:#39402f; --ink:#f6f3ea; --soft:#d2d3c2; --line:#ffffff3d; --accent:#f2a07b; --on-accent:#2c1509; }
 
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
@@ -45,7 +46,7 @@ h1 { font-size:clamp(2.3rem, 5.6vw, 4.1rem); letter-spacing:-.025em; }
 .head p:last-child { margin-bottom:0; }
 .styx h2 img, .styx h1 img { width:min(100%, 480px); }
 .main-media { margin:0 0 3rem; }
-.main-media video { width:100%; background:#0003; }
+.main-media video, .main-media img { width:100%; background:#0003; }
 figcaption { margin-top:.6rem; }
 .skills dt { font-weight:700; }
 .skills dd { margin:.2rem 0 0; color:var(--soft); }
@@ -77,6 +78,7 @@ pre { margin:.5rem 0 0; padding:1.25rem; overflow-x:auto; background:#1b262d; co
 .bar a:hover { text-decoration:underline; }
 .bar .lang { margin-left:auto; }
 .page .head { padding-top:clamp(1.5rem, 5vw, 4rem); margin-bottom:2.5rem; }
+.mining h1 { font-size:clamp(2.1rem, 4.6vw, 3.6rem); }
 .page h1 { overflow-wrap:anywhere; }
 .road h1 { font-size:clamp(1.65rem, 3.7vw, 2.9rem); }
 .toc ul { list-style:none; display:flex; flex-wrap:wrap; gap:.25rem 1.75rem; margin:0 0 3rem; padding:0; }
@@ -139,6 +141,34 @@ svg .no { stroke:var(--soft); stroke-width:3; }
 .tiles .ring { position:absolute; top:50%; border:2px dashed #f3f6fb; border-radius:50%; aspect-ratio:1; transform:translate(-50%,-50%); }
 .tiles .me { position:absolute; top:50%; width:4%; aspect-ratio:1; border-radius:50%; background:#f3c53c; transform:translate(-50%,-50%); }
 
+.map-view { position:relative; }
+.mapdemo svg { position:absolute; inset:0; height:100%; }
+.mapdemo svg line { stroke:#3df08a; stroke-width:5; }
+.mapdemo svg .pt { fill:#0d1c4a; stroke:#3df08a; stroke-width:6; }
+.mapdemo svg line.far { stroke:#ff6b5e; stroke-dasharray:12 10; }
+.mapdemo svg .pt.far { stroke:#ff6b5e; }
+.mapdemo svg .cross { stroke:#ff6b5e; stroke-width:5; }
+.mapdemo svg .spawn { fill:#0d1c4a; stroke:#fff; stroke-width:4; cursor:pointer; }
+.mapdemo svg .spawn.on { fill:var(--accent); stroke:#0d1c4a; stroke-width:5; }
+.mapdemo svg .pt.won { fill:#3df08a; }
+.mapdemo svg line.won { stroke-width:12; }
+.mapdemo label { display:block; margin-top:1rem; font-weight:600; }
+.mapdemo input { width:100%; height:1.75rem; margin:0; accent-color:var(--accent); }
+.mapdemo .actions { margin:.5rem 0 0; }
+#mapmsg { margin:.5rem 0 0; min-height:1.6em; font-weight:650; }
+.legend { list-style:none; display:flex; flex-wrap:wrap; gap:.25rem 1.5rem; margin:.9rem 0 0; padding:0; }
+.legend li::before { content:""; display:inline-block; width:1rem; height:1rem; margin-right:.5rem; border-radius:50%; border:3px solid #3df08a; vertical-align:-.12em; }
+.legend .from::before { background:var(--accent); border-color:var(--accent); }
+.rocks { display:grid; grid-template-columns:repeat(8, minmax(0,1fr)); gap:.6rem; padding:1rem; background:#1f231a; }
+.rocks i { aspect-ratio:1; background:var(--c); clip-path:polygon(22% 8%, 70% 0, 100% 38%, 88% 88%, 36% 100%, 0 62%); transition:opacity .3s; }
+.rocks i.hard { opacity:.22; }
+.legend.counts li::before { background:var(--c); border-color:#f6f3ea; border-width:2px; }
+.minedemo label { display:block; margin-top:1rem; font-weight:600; }
+.minedemo input { width:100%; height:1.75rem; margin:0; accent-color:var(--accent); }
+.minedemo .actions { margin:.5rem 0 0; }
+#minemsg { margin:.75rem 0 0; min-height:1.6em; font-weight:650; }
+.legend .no::before { border-color:#ff6b5e; border-style:dashed; }
+
 /* Autres projets, profil, contact */
 .others-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2rem 3.5rem; margin-top:2rem; }
 .others ul { list-style:none; margin:0; padding:0; }
@@ -157,6 +187,7 @@ footer { --accent:#f3c53c; background:#1f2038; color:#f1f0f7; padding-block:4rem
 .social { display:flex; flex-wrap:wrap; gap:.25rem 1.75rem; }
 .social a { padding:.4rem 0; }
 
+@media (min-width:761px) and (min-height:700px) { .mech-text { position:sticky; top:2rem; } }
 @media (max-width:760px) {
   .head, .split, .profile .split, .others-grid, .mech { grid-template-columns:minmax(0,1fr); }
   .hero { display:block; min-height:0; }

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Turbine, Evan Rosa Leites</title>
-<meta name="description" content="Un FPS de survie steampunk : il faut défendre son vaisseau et le garder en vol.">
+<meta name="description" content="Un FPS de survie steampunk : il faut défendre son vaisseau et le garder en vol.">
 <meta property="og:title" content="Turbine, Evan Rosa Leites">
-<meta property="og:description" content="Un FPS de survie steampunk : il faut défendre son vaisseau et le garder en vol.">
+<meta property="og:description" content="Un FPS de survie steampunk : il faut défendre son vaisseau et le garder en vol.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,8 +24,8 @@
   <header class="head">
     <h1>Turbine</h1>
     <div>
-      <p class="lead">Un FPS de survie steampunk : il faut défendre son vaisseau et le garder en vol.</p>
-      <p class="facts">The Very Serious Juniper Dev Game Jam, juin 2026, en équipe. Unreal Engine 5.7, Blueprints, Git.</p>
+      <p class="lead">Un FPS de survie steampunk : il faut défendre son vaisseau et le garder en vol.</p>
+      <p class="facts">The Very Serious Juniper Dev Game Jam, juin 2026, en équipe. Thème : « Spin to win ». Unreal Engine 5.7, Blueprints, Git.</p>
       <p class="actions"><a class="btn" href="https://cookiecraft.itch.io/turbine">Jouer sur itch.io</a></p>
     </div>
   </header>
@@ -34,33 +34,47 @@
     <figcaption>Le menu, les options et le tutoriel, puis le pont du vaisseau.</figcaption>
   </figure>
   <nav class="toc" aria-label="Mécaniques présentées">
-    <p class="lead">Tout a été fait en Blueprints, pendant une game jam. Voici mes parties :</p>
-    <ul><li><a href="#breches">Les brèches dans la coque</a></li><li><a href="#tutoriel">Le tutoriel</a></li><li><a href="#menu">Le menu et les options</a></li><li><a href="#precompilation">La précompilation des shaders</a></li><li><a href="#deplacement">Le déplacement du vaisseau</a></li><li><a href="#audio">La musique et les sons</a></li></ul>
+    <p class="lead">Tout a été fait en Blueprints, pendant une game jam. Voici mes parties :</p>
+    <ul><li><a href="#breches">Le feu et les brèches</a></li><li><a href="#hud">Le HUD</a></li><li><a href="#tutoriel">Le tutoriel</a></li><li><a href="#menu">Le menu et les options</a></li><li><a href="#precompilation">La précompilation des shaders</a></li><li><a href="#deplacement">Le déplacement du vaisseau</a></li><li><a href="#audio">La musique et les sons</a></li></ul>
   </nav>
 
   <section class="mech" id="breches">
     <div class="mech-text">
-      <h2>Les brèches dans la coque</h2>
-<p>Le joueur tire déjà sur les ennemis. Les brèches l’obligent à lâcher son arme pour s’occuper du vaisseau : tant qu’un trou est ouvert, la coque perd de la vie. Il peut y en avoir trois à la fois au maximum, pour que la situation reste rattrapable.</p>
-<p>Quand on interagit, la caméra glisse vers le trou et la souris apparaît. La réparation se fait avec deux curseurs qui tournent en sens opposé. Chacun avance la planche et l’incline d’un côté : il faut terminer les deux pour qu’elle soit en place et droite.</p>
-<p>Un curseur classique laisse cliquer directement au bout. Ici, un saut de plus de 20 % est refusé et le curseur revient en arrière : il faut vraiment faire le geste. Une fois réparé, l’emplacement peut céder à nouveau après 5 secondes.</p>
+      <h2>Le feu et les brèches</h2>
+<p>Le joueur tire déjà sur les ennemis. Les brèches l’obligent à lâcher son arme pour s’occuper du vaisseau : tant qu’un trou est ouvert, il brûle et la coque perd de la vie tous les dixièmes de seconde.</p>
+<p>Quatre emplacements sont déjà placés sur le pont, mais désactivés : pas d’effet, pas de son, pas de collision. Quand un ennemi attaque, il a une chance sur deux d’en allumer un, tant qu’il y en a moins de trois. La situation reste donc rattrapable.</p>
+<p>Quand on interagit, la caméra glisse vers le trou et la souris apparaît. La réparation se fait avec deux curseurs circulaires qui tournent en sens opposé, en accord avec le thème de la jam. Chacun avance la planche et l’incline d’un côté : il faut terminer les deux pour qu’elle soit en place et droite.</p>
+<p>Un curseur classique laisse cliquer directement au bout. Ici, un saut de plus de 20 % est refusé et le curseur revient en arrière : il faut vraiment faire le geste. Une fois la planche en place, le feu s’éteint, et l’emplacement redevient disponible après 5 secondes.</p>
     </div>
     <div class="mech-visual">
+<figure><video src="../media/turbine-feu.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="Un feu apparaît sur le pont, puis le joueur fait glisser la planche pour le réparer"></video><figcaption>Un feu se déclare, puis la planche se met en place avec les deux curseurs.</figcaption></figure>
 <figure><div class="plank" id="plank"><svg viewBox="0 0 420 220" aria-hidden="true"><rect width="420" height="220" class="hull"/><path d="M165 70l38-18 46 12 22 40-14 46-50 20-42-22-14-42z" class="hole"/><g id="board"><rect x="130" y="50" width="160" height="124" class="board"/><path d="M130 91h160M130 132h160" class="grain"/></g></svg>
-<label for="plankA">Premier curseur</label><input type="range" id="plankA" min="0" max="1" step="0.01" value="0"><label for="plankB">Second curseur, dans l’autre sens</label><input type="range" id="plankB" min="0" max="1" step="0.01" value="1"><p id="plankMsg" role="status"></p></div><figcaption>Une version simplifiée à essayer : faites glisser les deux curseurs jusqu’au bout.</figcaption></figure>
+<label for="plankA">Premier curseur</label><input type="range" id="plankA" min="0" max="1" step="0.01" value="0"><label for="plankB">Second curseur, dans l’autre sens</label><input type="range" id="plankB" min="0" max="1" step="0.01" value="1"><p id="plankMsg" role="status"></p></div><figcaption>Une version simplifiée à essayer : faites glisser les deux curseurs jusqu’au bout.</figcaption></figure><figure><a href="../media/turbine-feux.jpg"><img loading="lazy" src="../media/turbine-feux.jpg" alt="Le pont du vaisseau dans l’éditeur, avec quatre feux allumés" width="1307" height="607"></a><figcaption>Les quatre emplacements, tous allumés dans l’éditeur.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="mech" id="hud">
+    <div class="mech-text">
+      <h2>Le HUD</h2>
+<p>Le joueur doit surveiller tout le vaisseau en même temps. Le HUD regroupe ce qu’il faut savoir : la vie de la coque à gauche, l’énergie du moteur en haut, et une petite flamme par feu encore allumé.</p>
+<p>Quand la coque prend un coup, une flèche rouge vers le bas s’anime à côté de sa barre. Quand on la répare, la flèche passe au vert et pointe vers le haut.</p>
+<p>La barre du haut représente les 10 minutes à tenir. Elle se colore au fil de la partie : gris quand c’est calme, vert pour les obstacles, rouge pour les vaisseaux ennemis.</p>
+    </div>
+    <div class="mech-visual">
+<figure><a href="../media/turbine-hud.jpg"><img loading="lazy" src="../media/turbine-hud.jpg" alt="Le HUD de Turbine : énergie à 59 %, barre de progression colorée, vie de la coque et temps de jeu" width="1600" height="898"></a></figure>
     </div>
   </section>
 
   <section class="mech" id="tutoriel">
     <div class="mech-text">
       <h2>Le tutoriel</h2>
-<p>Pendant une jam, les joueurs essaient beaucoup de jeux et lisent peu. Le tutoriel donne donc une consigne à la fois, au moment où elle sert : se déplacer, tirer, réparer, piloter.</p>
-<p>Chaque objet du jeu annonce l’étape qu’il valide. Le tutoriel ne l’accepte que si c’est la suivante dans l’ordre, donc un joueur qui essaie tout de suite le gouvernail ne casse rien. Il prépare aussi la scène : il fait apparaître un premier ennemi, puis une première brèche qui ne fait pas de dégâts.</p>
+<p>Pendant une jam, les joueurs essaient beaucoup de jeux et lisent peu. Le tutoriel donne donc une consigne à la fois, au moment où elle sert : se déplacer, tirer, réparer, piloter.</p>
+<p>Chaque objet du jeu annonce l’étape qu’il valide. Le tutoriel ne l’accepte que si c’est la suivante dans l’ordre, donc un joueur qui essaie tout de suite le gouvernail ne casse rien. Il prépare aussi la scène : il fait apparaître un premier ennemi, puis une première brèche qui ne fait pas de dégâts.</p>
 <p>Les textes s’adaptent au clavier choisi dans les options. Une fois le tutoriel terminé, la sauvegarde s’en souvient et la partie suivante démarre directement.</p>
     </div>
     <div class="mech-visual">
-<figure><video src="../media/turbine-tuto.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="Les premières étapes du tutoriel de Turbine"></video></figure>
-<figure><ol class="flow loop"><li><b>Une action annonce son étape</b></li><li><b>Est-ce la suivante ?</b><span>sinon, elle est ignorée</span></li><li><b>Nouvelle consigne</b><span>et mise en place de la scène</span></li></ol></figure>
+<figure><video src="../media/turbine-tuto.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="Le tutoriel complet de Turbine"></video><figcaption>Le tutoriel complet, en 90 secondes.</figcaption></figure>
+<figure><ol class="flow loop"><li><b>Une action annonce son étape</b></li><li><b>Est-ce la suivante ?</b><span>sinon, elle est ignorée</span></li><li><b>Nouvelle consigne</b><span>et mise en place de la scène</span></li></ol></figure>
     </div>
   </section>
 
@@ -79,9 +93,10 @@
     <div class="mech-text">
       <h2>La précompilation des shaders</h2>
 <p>Sans préparation, le premier tir ou la première explosion peut figer l’image, le temps que la carte graphique prépare l’effet. Le jeu fait donc ce travail avant d’afficher le menu.</p>
-<p>L’écran interroge Unreal cinq fois par seconde. Si de nouveaux pipelines s’ajoutent en cours de route, le total de départ est corrigé pour que la barre reste juste. Le message change tous les 10 %, pour montrer que le jeu n’est pas bloqué.</p>
+<p>L’écran interroge Unreal cinq fois par seconde. Si de nouveaux pipelines s’ajoutent en cours de route, le total de départ est corrigé pour que la barre reste juste. Le message change tous les 10 %, pour montrer que le jeu n’est pas bloqué.</p>
     </div>
     <div class="mech-visual">
+<figure><video src="../media/turbine-chargement.mp4" preload="metadata" width="1280" height="720" controls muted loop playsinline aria-label="La barre de chargement avance jusqu’au menu de Turbine"></video><figcaption>Le chargement, accéléré trois fois.</figcaption></figure>
 <figure><ol class="flow "><li><b>Lancement</b><span>l’écran de chargement s’affiche</span></li><li><b>Attente de 1 s</b><span>puis lecture du nombre de pipelines à compiler</span></li><li><b>Toutes les 0,2 s</b><span>la barre avance avec ce qui a déjà été compilé</span></li><li><b>Il en reste 0</b><span>le menu principal s’affiche</span></li></ol><div class="bar-demo" aria-hidden="true"><i></i></div><p class="formula"><code>progression = (départ − restants) / départ</code></p><figcaption>Le nombre restant vient de <code>NumPrecompilingPSOsRemaining</code>, une fonction d’Unreal.</figcaption></figure>
     </div>
   </section>
@@ -103,10 +118,12 @@
   <section class="mech" id="audio">
     <div class="mech-text">
       <h2>La musique et les sons</h2>
-<p>La musique doit annoncer le danger. Une partie alterne moments calmes, obstacles et vaisseaux ennemis : à chaque changement, le jeu envoie un signal au MetaSound, qui choisit la musique calme ou la musique épique.</p>
+<p>La musique doit annoncer le danger. Une partie alterne moments calmes, obstacles et vaisseaux ennemis : à chaque changement, le jeu envoie un signal au MetaSound, qui passe de la musique calme à la musique épique. Les deux tournent en même temps et un fondu les relie : 1 seconde pour monter en tension, 2 pour redescendre.</p>
 <p>J’ai aussi intégré des effets sonores du jeu, dont le feu.</p>
     </div>
     <div class="mech-visual">
+<figure><video src="../media/turbine-musique.mp4" preload="metadata" width="1280" height="720" controls playsinline data-sound aria-label="Séquence de jeu avec la musique et les effets sonores"></video><figcaption>À écouter avec le son. Musique de Derpikarp, sons d’Ivan Steel.</figcaption></figure>
+<figure><a href="../media/turbine-metasound.jpg"><img loading="lazy" src="../media/turbine-metasound.jpg" alt="Graphe MetaSound : deux musiques en boucle reliées par un fondu" width="1843" height="567"></a><figcaption>Le MetaSound : les deux musiques et leur fondu.</figcaption></figure>
 <figure><ol class="flow "><li><b>Moment calme</b><span>musique calme</span></li><li><b>Obstacles</b><span>musique épique</span></li><li><b>Vaisseaux ennemis</b><span>musique épique</span></li></ol></figure>
     </div>
   </section>
@@ -115,7 +132,8 @@
     <a href="../media/turbine-4.jpg"><img loading="lazy" src="../media/turbine-4.jpg" alt="Un vaisseau ennemi explose près de la rambarde" width="1600" height="847"></a>
     <a href="../media/turbine-3.jpg"><img loading="lazy" src="../media/turbine-3.jpg" alt="Un vaisseau ennemi approche pendant qu’un feu brûle sur le pont" width="1600" height="851"></a>
   </div>
-  <p class="next"><a href="roadreconstruction.html">Projet suivant : RoadReconstruction</a></p>
+  <p class="credits">Avec Cookiecraft et Maxime Arnau (développement), Thomas Salto et Xtyz (game design), Angel Ponce De Leon (concept art), Yaël Rboul (3D), Valerie Solis (VFX), Derpikarp (musique) et Ivan Steel (sound design).</p>
+  <p class="next"><a href="roadreconstruction.html">Projet suivant : RoadReconstruction</a></p>
 </main>
 <footer id="contact">
   <div class="wrap">
