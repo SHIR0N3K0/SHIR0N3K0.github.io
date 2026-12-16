@@ -324,3 +324,20 @@ if (screenDemo) {
   for (const view of views) show(view, 'home');
   screenDemo.hidden = false;
 }
+
+// Vidéos YouTube : rien n'est chargé depuis YouTube avant le clic. Sans JavaScript, le lien ouvre la vidéo.
+for (const link of document.querySelectorAll('.yt')) {
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    const frame = document.createElement('iframe');
+    frame.className = 'yt-frame';
+    frame.src = `https://www.youtube-nocookie.com/embed/${link.dataset.yt}?autoplay=1&rel=0&hl=${en ? 'en' : 'fr'}`;
+    frame.title = link.querySelector('img').alt;
+    frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    link.replaceWith(frame);
+    frame.focus();
+  });
+}

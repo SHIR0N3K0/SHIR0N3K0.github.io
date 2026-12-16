@@ -48,7 +48,7 @@ h1 { font-size:clamp(2.3rem, 5.6vw, 4.1rem); letter-spacing:-.025em; }
 .head p:last-child { margin-bottom:0; }
 .styx h2 img, .styx h1 img { width:min(100%, 480px); }
 .main-media { margin:0 0 3rem; }
-.main-media video, .main-media img { width:100%; background:#0003; }
+.main-media video, .main-media img, .yt img { width:100%; background:#0003; }
 figcaption { margin-top:.6rem; }
 .skills dt { font-weight:700; }
 .skills dd { margin:.2rem 0 0; color:var(--soft); }
@@ -183,6 +183,11 @@ svg .no { stroke:var(--soft); stroke-width:3; }
 .check input { width:1.35rem; height:1.35rem; accent-color:var(--accent); }
 #repmsg { margin:.5rem 0 0; min-height:3.2em; font-weight:650; }
 .pages { display:grid; gap:1rem; }
+
+.yt { position:relative; display:block; }
+.yt .btn { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); white-space:nowrap; }
+.yt:hover .btn { filter:brightness(1.12); }
+.yt-frame { display:block; width:100%; aspect-ratio:16/9; border:0; background:#000; }
 
 /* Autres projets, profil, contact */
 .others-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2rem 3.5rem; margin-top:2rem; }
