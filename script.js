@@ -84,14 +84,61 @@ if (document.getElementById('sim')) {
       const row = rows.children[i];
       row.querySelector('input').value = f.speed;
       row.querySelector('output').textContent = f.speed;
-      row.querySelector('i').style.transform = `scaleX(${f.gauge / GAUGE_MAX})`;
     });
   }
 
-  function reset() {
+  // Les jauges se remplissent à vitesse constante, comme en combat : on anime donc en ligne droite.
+  // Gardé même avec « réduire les animations » : le remplissage fait partie de l'explication.
+  const bars = () => [...rows.children].map(row => row.querySelector('i'));
+  let frame = 0, busy = false;
+
+  function drawGauges(values) {
+    bars().forEach((bar, i) => { bar.style.transform = `scaleX(${values[i] / GAUGE_MAX})`; });
+  }
+
+  function animate(from, to, ms) {
+    return new Promise(done => {
+      cancelAnimationFrame(frame);
+      if (ms <= 0) { drawGauges(to); done(); return; }
+      const start = performance.now();
+      const step = now => {
+        const k = Math.min((now - start) / ms, 1);
+        drawGauges(from.map((v, i) => v + (to[i] - v) * k));
+        if (k < 1) frame = requestAnimationFrame(step); else done();
+      };
+      frame = requestAnimationFrame(step);
+    });
+  }
+
+  // Durée du remplissage proportionnelle au temps de jeu simulé, bornée pour rester lisible.
+  const fillTime = time => Math.min(Math.max(time * 3000, 900), 3000);
+  const gauges = () => fighters.map(f => f.gauge);
+
+  async function playTurn() {
+    if (busy) return;
+    busy = true;
+    const before = gauges();
+    fighters[active].gauge = 0;
+    const emptied = gauges();
+    await animate(before, emptied, 300);
+    const time = timeToReady(fighters[findNext(fighters)]);
+    active = advance(fighters);
+    await animate(emptied, gauges(), fillTime(time));
+    render();
+    busy = false;
+  }
+
+  async function reset() {
+    cancelAnimationFrame(frame);
+    busy = true;
     fighters = START.map(f => ({ ...f, gauge: 0 }));
+    const empty = gauges();
+    drawGauges(empty);
+    const time = timeToReady(fighters[findNext(fighters)]);
     active = advance(fighters);
     render();
+    await animate(empty, gauges(), fillTime(time));
+    busy = false;
   }
 
   START.forEach((f, i) => {
@@ -102,11 +149,7 @@ if (document.getElementById('sim')) {
     row.querySelector('input').addEventListener('input', e => { fighters[i].speed = +e.target.value; render(); });
     rows.append(row);
   });
-  document.getElementById('play').addEventListener('click', () => {
-    fighters[active].gauge = 0;
-    active = advance(fighters);
-    render();
-  });
+  document.getElementById('play').addEventListener('click', playTurn);
   document.getElementById('reset').addEventListener('click', reset);
   reset();
 }
@@ -340,4 +383,30 @@ for (const link of document.querySelectorAll('.yt')) {
     link.replaceWith(frame);
     frame.focus();
   });
+}
+
+// Accueil : un cran de molette fait passer à la partie suivante, si la partie actuelle tient à l'écran.
+if (document.querySelector('body > .hero')) {
+  const parts = [...document.querySelectorAll('body > .hero, main > section, body > footer')];
+  const wide = matchMedia('(min-width: 761px) and (min-height: 621px)');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let lockedUntil = 0;
+  addEventListener('wheel', event => {
+    if (!wide.matches || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (event.target.closest('input, select, textarea, pre, iframe')) return;
+    const y = scrollY, h = innerHeight, down = event.deltaY > 0;
+    const tops = parts.map(part => part.getBoundingClientRect().top + y);
+    const i = Math.max(tops.findLastIndex(top => top <= y + 2), 0);
+    const bottom = tops[i] + parts[i].offsetHeight;
+    // Une partie plus haute que l'écran (le profil) se lit normalement jusqu'à son bord.
+    if (down ? bottom > y + h + 2 : tops[i] < y - 2) return;
+    event.preventDefault();
+    const now = performance.now();
+    if (now < lockedUntil) return;
+    const next = parts[i + (down ? 1 : -1)];
+    if (!next) return;
+    const top = tops[parts.indexOf(next)];
+    lockedUntil = now + (reduce.matches ? 300 : 900);
+    scrollTo({ top: down ? top : Math.max(top, top + next.offsetHeight - h), behavior: reduce.matches ? 'auto' : 'smooth' });
+  }, { passive: false });
 }

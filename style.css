@@ -30,7 +30,7 @@ p { margin:0 0 1rem; max-width:62ch; }
 .link { background:none; border:0; padding:.75rem .5rem; color:inherit; font:inherit; text-decoration:underline; text-underline-offset:.2em; cursor:pointer; }
 
 /* Ouverture */
-.hero { position:relative; min-height:min(92svh, 900px); display:flex; flex-direction:column; justify-content:space-between; isolation:isolate; overflow:hidden; background:#8f8aa6; }
+.hero { position:relative; min-height:100svh; display:flex; flex-direction:column; justify-content:space-between; isolation:isolate; overflow:hidden; background:#8f8aa6; }
 .hero-img { position:absolute; inset:0; z-index:-1; width:100%; height:100%; object-fit:cover; object-position:22% 50%; }
 .hero nav { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:.25rem 1.75rem; padding:1.25rem; width:min(1180px,100%); margin-inline:auto; }
 .hero nav a { color:#fff; padding:.5rem 0; font-weight:600; text-decoration:none; }
@@ -68,7 +68,8 @@ figcaption { margin-top:.6rem; }
 .fighter input { width:100%; height:1.75rem; margin:0; accent-color:var(--c); }
 .fighter output { text-align:right; font-variant-numeric:tabular-nums; }
 .gauge { grid-column:2; height:5px; background:var(--line); }
-.gauge i { display:block; height:100%; width:100%; background:var(--c); transform-origin:left; transition:transform .35s ease-out; }
+.gauge { height:8px; }
+.gauge i { display:block; height:100%; width:100%; background:var(--c); transform-origin:left; transform:scaleX(0); will-change:transform; }
 .sim-actions { margin:1rem 0 0; }
 details { min-width:0; }
 summary { cursor:pointer; padding:.5rem 0; font-weight:650; }
@@ -189,6 +190,13 @@ svg .no { stroke:var(--soft); stroke-width:3; }
 .yt:hover .btn { filter:brightness(1.12); }
 .yt-frame { display:block; width:100%; aspect-ratio:16/9; border:0; background:#000; }
 
+/* Accueil : chaque partie prend tout l'écran et le défilement se cale sur la suivante */
+html:has(body > .hero) { scroll-snap-type:y mandatory; }
+.hero, .project, .others, .profile { min-height:100svh; scroll-snap-align:start; }
+.project, .others, .profile { display:flex; flex-direction:column; justify-content:center; }
+footer { scroll-snap-align:end; }
+@media (max-width:760px), (max-height:620px) { html:has(body > .hero) { scroll-snap-type:y proximity; } }
+
 /* Autres projets, profil, contact */
 .others-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2rem 3.5rem; margin-top:2rem; }
 .others ul { list-style:none; margin:0; padding:0; }
@@ -215,9 +223,9 @@ footer { --accent:#f3c53c; background:#1f2038; color:#f1f0f7; padding-block:4rem
 @media (min-width:761px) and (min-height:700px) { .mech-text { position:sticky; top:2rem; } }
 @media (max-width:760px) {
   .head, .split, .profile .split, .others-grid, .mech { grid-template-columns:minmax(0,1fr); }
-  .hero { display:block; min-height:0; }
+  .hero { display:flex; flex-direction:column; justify-content:flex-start; }
   .hero nav { position:absolute; top:0; justify-content:flex-start; column-gap:.95rem; }
-  .hero-img { position:static; height:46svh; min-height:260px; object-position:22% 50%; }
+  .hero-img { position:static; flex:1 0 260px; height:auto; min-height:260px; object-position:22% 50%; }
   .hero-text { width:100%; margin:0; padding:1.5rem 1.25rem 1.75rem; }
   .hero-credit { display:none; }
     .three a:first-child { grid-column:1 / -1; }
@@ -225,4 +233,4 @@ footer { --accent:#f3c53c; background:#1f2038; color:#f1f0f7; padding-block:4rem
   .skills div { grid-template-columns:1fr; }
   #order li { font-size:.875rem; font-stretch:100%; letter-spacing:-.02em; padding-inline:0; }
 }
-@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .gauge i, .tiles i { transition:none; } .bar-demo i { animation:none; transform:scaleX(.6); } }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .tiles i { transition:none; } .bar-demo i { animation:none; transform:scaleX(.6); } }
