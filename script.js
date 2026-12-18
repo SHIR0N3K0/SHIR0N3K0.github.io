@@ -389,68 +389,96 @@ for (const link of document.querySelectorAll('.yt')) {
 // Animation choisie volontairement, même quand le système demande moins d'animations.
 if (document.querySelector('body > .hero')) {
   const root = document.documentElement;
-  const parts = [...document.querySelectorAll('body > .hero, main > section, body > footer')];
+  const parts = [...document.querySelectorAll('body > .hero, main > section')];
   const wide = matchMedia('(min-width: 761px) and (min-height: 621px)');
-  const DURATION = 1000;
-  let frame = 0, moving = false, quietUntil = 0;
+  const SPEED = 7; // plus grand = glissement plus rapide
+  let frame = 0, moving = false, target = 0, position = 0, velocity = 0, last = 0;
 
-  // Départ et arrivée en douceur.
-  const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+  // Ressort amorti : on peut changer de destination en plein mouvement sans à-coup.
+  function step(now) {
+    const dt = Math.min((now - last) / 1000, .05);
+    last = now;
+    const gap = position - target, c = velocity + SPEED * gap, decay = Math.exp(-SPEED * dt);
+    position = target + (gap + c * dt) * decay;
+    velocity = (velocity - SPEED * c * dt) * decay;
+    if (Math.abs(position - target) < .5 && Math.abs(velocity) < 10) { scrollTo(0, target); stop(); return; }
+    scrollTo(0, position);
+    frame = requestAnimationFrame(step);
+  }
 
-  function glideTo(target) {
-    target = Math.max(0, Math.min(target, root.scrollHeight - innerHeight));
+  function stop() {
     cancelAnimationFrame(frame);
-    const from = scrollY, distance = target - from;
-    if (Math.abs(distance) < 1) return;
+    moving = false;
+    velocity = 0;
+    root.style.scrollSnapType = root.style.scrollBehavior = '';
+  }
+
+  function glideTo(y) {
+    target = Math.max(0, Math.min(y, root.scrollHeight - innerHeight));
+    if (moving) return;
     moving = true;
+    position = scrollY;
     root.style.scrollSnapType = 'none';
     root.style.scrollBehavior = 'auto';
-    const start = performance.now();
-    const step = now => {
-      const t = Math.min((now - start) / DURATION, 1);
-      scrollTo(0, from + distance * ease(t));
-      if (t < 1) { frame = requestAnimationFrame(step); return; }
-      moving = false;
-      quietUntil = performance.now() + 250; // laisse passer l'inertie du pavé tactile
-      root.style.scrollSnapType = root.style.scrollBehavior = '';
-    };
+    last = performance.now();
     frame = requestAnimationFrame(step);
   }
 
   const topOf = part => part.getBoundingClientRect().top + scrollY;
 
-  // Renvoie la position à atteindre, ou null si la partie actuelle doit encore défiler normalement.
-  function neighbour(down) {
-    const y = scrollY, h = innerHeight;
+  // Position de la partie voisine, ou null si la partie actuelle, plus haute que l'écran, a encore du contenu à lire.
+  function neighbour(down, reach = 0) {
+    const y = moving ? target : scrollY, h = innerHeight;
     const tops = parts.map(topOf);
+    // La bande de contact fait partie du dernier écran, avec le profil.
+    const heights = parts.map((part, n) => n === parts.length - 1 ? root.scrollHeight - tops[n] : part.offsetHeight);
     const i = Math.max(tops.findLastIndex(top => top <= y + 2), 0);
-    if (down ? tops[i] + parts[i].offsetHeight > y + h + 2 : tops[i] < y - 2) return null;
-    const next = parts[i + (down ? 1 : -1)];
-    if (!next) return null;
-    const top = topOf(next);
-    return down ? top : Math.max(top, top + next.offsetHeight - h);
+    const end = tops[i] + Math.max(heights[i] - h, 0);
+    // Dans une partie plus haute que l'écran, le dernier cran s'arrête pile au bord.
+    if (down && end > y + 2) return end - y <= reach ? end : null;
+    if (!down && tops[i] < y - 2) {
+      if (y <= end + 2) return y - tops[i] <= reach ? tops[i] : null;
+      return end; // entre deux parties : on revient au bord de celle du dessus
+    }
+    const next = i + (down ? 1 : -1);
+    if (!parts[next]) return y;
+    return down ? tops[next] : Math.max(tops[next], tops[next] + heights[next] - h);
   }
 
+  let lastWheel = 0, lastStep = 0, lastDelta = 0;
   addEventListener('wheel', event => {
     if (!wide.matches || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     if (event.target instanceof Element && event.target.closest('input, select, textarea, pre, iframe')) return;
-    if (moving || performance.now() < quietUntil) { event.preventDefault(); return; }
-    const target = neighbour(event.deltaY > 0);
-    if (target === null) return;
+    const now = performance.now(), delta = event.deltaY, size = Math.abs(delta);
+    const turned = delta * lastDelta < 0;
+    const notch = event.deltaMode !== 0 || size >= 80;
+    // Un nouveau geste compte toujours, même en plein mouvement. Seule l'inertie d'un pavé tactile est ignorée.
+    const fresh = turned || now - lastWheel > 150 || (now - lastStep > 180 && (notch || size > Math.abs(lastDelta) * 1.5 + 4));
+    lastWheel = now;
+    lastDelta = delta;
+    const to = neighbour(delta > 0, event.deltaMode ? 120 : size);
+    if (to === null && !moving) return;
     event.preventDefault();
-    glideTo(target);
+    if (!fresh) return;
+    lastStep = now;
+    glideTo(to ?? target + Math.sign(delta) * 120);
   }, { passive: false });
 
   addEventListener('keydown', event => {
     const keys = { ArrowDown: true, PageDown: true, ' ': !event.shiftKey, ArrowUp: false, PageUp: false };
+    if (event.key === 'Home' || event.key === 'End') { stop(); return; }
     if (!wide.matches || !(event.key in keys) || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.target instanceof Element && event.target.closest('input, select, textarea, button, summary, pre, video, [contenteditable]')) return;
-    if (moving) { event.preventDefault(); return; }
-    const target = neighbour(keys[event.key]);
-    if (target === null) return;
+    const to = neighbour(keys[event.key]);
+    if (to === null) { stop(); return; }
     event.preventDefault();
-    glideTo(target);
+    if (event.repeat && performance.now() - lastStep < 180) return;
+    lastStep = performance.now();
+    glideTo(to);
   });
+
+  // Cliquer, toucher l'écran ou saisir la barre de défilement rend la main tout de suite.
+  for (const type of ['pointerdown', 'touchstart']) addEventListener(type, () => { if (moving) stop(); }, { passive: true });
 
   for (const link of document.querySelectorAll('a[href^="#"]')) {
     link.addEventListener('click', event => {
@@ -470,4 +498,18 @@ if (document.querySelector('body > .hero')) {
     }, { threshold: .2 });
     for (const part of document.querySelectorAll('main > section')) seen.observe(part);
   }
+}
+
+// Copier l'adresse : pratique quand aucun logiciel de mail n'est configuré.
+for (const button of document.querySelectorAll('.copy')) {
+  if (!navigator.clipboard) break;
+  const label = button.textContent;
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(document.querySelector('.mail').textContent);
+      button.textContent = en ? 'Address copied' : 'Adresse copiée';
+    } catch { button.textContent = en ? 'Copy failed' : 'Copie impossible'; }
+    setTimeout(() => { button.textContent = label; }, 2000);
+  });
 }
