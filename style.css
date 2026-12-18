@@ -198,8 +198,31 @@ footer { scroll-snap-align:end; }
 /* Le profil et la bande de contact partagent le dernier écran */
 @media (min-width:761px) { .profile { min-height:calc(100svh - 7.5rem); padding-block:3rem; } }
 /* Apparition du contenu, ajoutée par script.js seulement si le navigateur la gère */
-.reveal main > section > .wrap { opacity:0; transform:translateY(48px); transition:opacity .8s ease, transform 1s cubic-bezier(.2,.7,.2,1); }
-.reveal main > section.in > .wrap { opacity:1; transform:none; }
+.reveal main > section :is(.split > *, .split > div > *, .intro > *, .abilities > *, .others-grid > *, .mech-text, .mech-visual) { transition:opacity .8s ease, translate 1s cubic-bezier(.2,.7,.2,1), scale 1s cubic-bezier(.2,.7,.2,1); }
+.reveal main > section:not(.in) :is(.split > div > *, .intro > *, .abilities > *, .others-grid > *, .mech-text, .mech-visual) { opacity:0; translate:0 46px; }
+.reveal main > section:not(.in) .split > .main-media { opacity:0; translate:-70px 0; scale:.94; }
+.reveal main > section.in .split > div > :nth-child(2) { transition-delay:.08s; }
+.reveal main > section.in .split > div > :nth-child(3) { transition-delay:.16s; }
+.reveal main > section.in .split > div > :nth-child(4) { transition-delay:.24s; }
+.reveal main > section.in .split > div > :nth-child(n+5) { transition-delay:.32s; }
+.reveal main > section.in :is(.intro, .abilities, .others-grid) > :nth-child(2), .reveal main > section.in .mech-visual { transition-delay:.15s; }
+
+/* Décors animés, dessinés par anim.js derrière le contenu */
+.project { position:relative; isolation:isolate; overflow:hidden; }
+.decor { position:absolute; inset:0; z-index:-1; width:100%; height:100%; pointer-events:none; }
+.page { position:relative; }
+.page > .decor { height:100svh; -webkit-mask-image:linear-gradient(#000 60%, transparent); mask-image:linear-gradient(#000 60%, transparent); }
+.hero-canvas { position:absolute; left:0; z-index:-1; pointer-events:none; }
+.hero-text { will-change:transform; }
+.btn { transition:translate .2s ease, filter .2s ease; }
+.btn:hover { translate:0 -3px; }
+/* Prolonge le bouton sous lui-même : il ne quitte pas le curseur en se soulevant. */
+.btn:not(.yt .btn) { position:relative; }
+.btn:not(.yt .btn)::after { content:""; position:absolute; inset:0 0 -4px; }
+.btn:active { translate:0 0; }
+.yt:hover .btn { translate:0 0; }
+.motion { padding:0; border:0; background:none; color:inherit; font:inherit; font-size:.9rem; text-decoration:underline; text-underline-offset:.2em; cursor:pointer; }
+.hero-credit .motion { margin-left:1rem; }
 
 /* Autres projets, profil, contact */
 .others-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2rem 3.5rem; margin-top:2rem; }
@@ -247,4 +270,7 @@ footer .social .btn { padding:.6rem 1.1rem; }
   .skills div { grid-template-columns:1fr; }
   #order li { font-size:.875rem; font-stretch:100%; letter-spacing:-.02em; padding-inline:0; }
 }
-@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .tiles i { transition:none; } .bar-demo i { animation:none; transform:scaleX(.6); } }
+/* « Couper les animations » */
+html.still { scroll-behavior:auto; }
+.still :is(.tiles i, .btn) { transition:none; }
+.still .bar-demo i { animation:none; transform:scaleX(.6); }

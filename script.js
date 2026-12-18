@@ -1,5 +1,20 @@
-// Vidéos : lecture seulement quand elles sont à l'écran, sauf si le visiteur limite les animations ou les données.
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
+const en = document.documentElement.lang === 'en';
+
+// Bouton « Couper les animations » : le choix est gardé d'une page à l'autre.
+let still = false;
+try { still = localStorage.getItem('animations') === 'off'; } catch { /* stockage bloqué : animations actives */ }
+document.documentElement.classList.toggle('still', still);
+for (const button of document.querySelectorAll('.motion')) {
+  button.hidden = false;
+  button.textContent = still ? (en ? 'Turn animations on' : 'Remettre les animations') : (en ? 'Turn animations off' : 'Couper les animations');
+  button.addEventListener('click', () => {
+    try { localStorage.setItem('animations', still ? 'on' : 'off'); } catch { return; }
+    location.reload();
+  });
+}
+
+// Vidéos : lecture seulement quand elles sont à l'écran, sauf si le visiteur coupe les animations ou limite les données.
+const calm = still || navigator.connection?.saveData;
 if (!calm && 'IntersectionObserver' in window) {
   const watcher = new IntersectionObserver(entries => {
     for (const { target, isIntersecting } of entries) {
@@ -20,8 +35,6 @@ if (!calm && 'IntersectionObserver' in window) {
     watcher.observe(video);
   }
 }
-
-const en = document.documentElement.lang === 'en';
 
 // Ordre des tours : même logique que PredictTurnOrder / FindNextToPlay dans EonBound_CombatManager.cpp.
 if (document.getElementById('sim')) {
@@ -415,6 +428,7 @@ if (document.querySelector('body > .hero')) {
 
   function glideTo(y) {
     target = Math.max(0, Math.min(y, root.scrollHeight - innerHeight));
+    if (still) { scrollTo({ top: target, behavior: 'instant' }); return; }
     if (moving) return;
     moving = true;
     position = scrollY;
@@ -490,14 +504,15 @@ if (document.querySelector('body > .hero')) {
     });
   }
 
-  // Le contenu de chaque partie apparaît doucement quand elle arrive à l'écran.
-  if ('IntersectionObserver' in window) {
-    root.classList.add('reveal');
-    const seen = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('in'); seen.unobserve(entry.target); }
-    }, { threshold: .2 });
-    for (const part of document.querySelectorAll('main > section')) seen.observe(part);
-  }
+}
+
+// Le contenu de chaque partie apparaît doucement quand elle arrive à l'écran.
+if (!still && 'IntersectionObserver' in window) {
+  document.documentElement.classList.add('reveal');
+  const seen = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('in'); seen.unobserve(entry.target); }
+  }, { rootMargin: '0px 0px -18% 0px' });
+  for (const part of document.querySelectorAll('main > section')) seen.observe(part);
 }
 
 // Copier l'adresse : pratique quand aucun logiciel de mail n'est configuré.
