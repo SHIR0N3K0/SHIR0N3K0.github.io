@@ -385,28 +385,89 @@ for (const link of document.querySelectorAll('.yt')) {
   });
 }
 
-// Accueil : un cran de molette fait passer à la partie suivante, si la partie actuelle tient à l'écran.
+// Accueil : la molette, les flèches et les liens du menu font glisser l'écran jusqu'à la partie voisine.
+// Animation choisie volontairement, même quand le système demande moins d'animations.
 if (document.querySelector('body > .hero')) {
+  const root = document.documentElement;
   const parts = [...document.querySelectorAll('body > .hero, main > section, body > footer')];
   const wide = matchMedia('(min-width: 761px) and (min-height: 621px)');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let lockedUntil = 0;
+  const DURATION = 1000;
+  let frame = 0, moving = false, quietUntil = 0;
+
+  // Départ et arrivée en douceur.
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+
+  function glideTo(target) {
+    target = Math.max(0, Math.min(target, root.scrollHeight - innerHeight));
+    cancelAnimationFrame(frame);
+    const from = scrollY, distance = target - from;
+    if (Math.abs(distance) < 1) return;
+    moving = true;
+    root.style.scrollSnapType = 'none';
+    root.style.scrollBehavior = 'auto';
+    const start = performance.now();
+    const step = now => {
+      const t = Math.min((now - start) / DURATION, 1);
+      scrollTo(0, from + distance * ease(t));
+      if (t < 1) { frame = requestAnimationFrame(step); return; }
+      moving = false;
+      quietUntil = performance.now() + 250; // laisse passer l'inertie du pavé tactile
+      root.style.scrollSnapType = root.style.scrollBehavior = '';
+    };
+    frame = requestAnimationFrame(step);
+  }
+
+  const topOf = part => part.getBoundingClientRect().top + scrollY;
+
+  // Renvoie la position à atteindre, ou null si la partie actuelle doit encore défiler normalement.
+  function neighbour(down) {
+    const y = scrollY, h = innerHeight;
+    const tops = parts.map(topOf);
+    const i = Math.max(tops.findLastIndex(top => top <= y + 2), 0);
+    if (down ? tops[i] + parts[i].offsetHeight > y + h + 2 : tops[i] < y - 2) return null;
+    const next = parts[i + (down ? 1 : -1)];
+    if (!next) return null;
+    const top = topOf(next);
+    return down ? top : Math.max(top, top + next.offsetHeight - h);
+  }
+
   addEventListener('wheel', event => {
     if (!wide.matches || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-    if (event.target.closest('input, select, textarea, pre, iframe')) return;
-    const y = scrollY, h = innerHeight, down = event.deltaY > 0;
-    const tops = parts.map(part => part.getBoundingClientRect().top + y);
-    const i = Math.max(tops.findLastIndex(top => top <= y + 2), 0);
-    const bottom = tops[i] + parts[i].offsetHeight;
-    // Une partie plus haute que l'écran (le profil) se lit normalement jusqu'à son bord.
-    if (down ? bottom > y + h + 2 : tops[i] < y - 2) return;
+    if (event.target instanceof Element && event.target.closest('input, select, textarea, pre, iframe')) return;
+    if (moving || performance.now() < quietUntil) { event.preventDefault(); return; }
+    const target = neighbour(event.deltaY > 0);
+    if (target === null) return;
     event.preventDefault();
-    const now = performance.now();
-    if (now < lockedUntil) return;
-    const next = parts[i + (down ? 1 : -1)];
-    if (!next) return;
-    const top = tops[parts.indexOf(next)];
-    lockedUntil = now + (reduce.matches ? 300 : 900);
-    scrollTo({ top: down ? top : Math.max(top, top + next.offsetHeight - h), behavior: reduce.matches ? 'auto' : 'smooth' });
+    glideTo(target);
   }, { passive: false });
+
+  addEventListener('keydown', event => {
+    const keys = { ArrowDown: true, PageDown: true, ' ': !event.shiftKey, ArrowUp: false, PageUp: false };
+    if (!wide.matches || !(event.key in keys) || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target instanceof Element && event.target.closest('input, select, textarea, button, summary, pre, video, [contenteditable]')) return;
+    if (moving) { event.preventDefault(); return; }
+    const target = neighbour(keys[event.key]);
+    if (target === null) return;
+    event.preventDefault();
+    glideTo(target);
+  });
+
+  for (const link of document.querySelectorAll('a[href^="#"]')) {
+    link.addEventListener('click', event => {
+      const part = document.getElementById(link.hash.slice(1));
+      if (!part || link.classList.contains('skip')) return;
+      event.preventDefault();
+      history.pushState(null, '', link.hash);
+      glideTo(topOf(part));
+    });
+  }
+
+  // Le contenu de chaque partie apparaît doucement quand elle arrive à l'écran.
+  if ('IntersectionObserver' in window) {
+    root.classList.add('reveal');
+    const seen = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('in'); seen.unobserve(entry.target); }
+    }, { threshold: .2 });
+    for (const part of document.querySelectorAll('main > section')) seen.observe(part);
+  }
 }

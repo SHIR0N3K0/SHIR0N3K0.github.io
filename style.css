@@ -191,11 +191,13 @@ svg .no { stroke:var(--soft); stroke-width:3; }
 .yt-frame { display:block; width:100%; aspect-ratio:16/9; border:0; background:#000; }
 
 /* Accueil : chaque partie prend tout l'écran et le défilement se cale sur la suivante */
-html:has(body > .hero) { scroll-snap-type:y mandatory; }
+html:has(body > .hero) { scroll-snap-type:y proximity; }
 .hero, .project, .others, .profile { min-height:100svh; scroll-snap-align:start; }
 .project, .others, .profile { display:flex; flex-direction:column; justify-content:center; }
 footer { scroll-snap-align:end; }
-@media (max-width:760px), (max-height:620px) { html:has(body > .hero) { scroll-snap-type:y proximity; } }
+/* Apparition du contenu, ajoutée par script.js seulement si le navigateur la gère */
+.reveal main > section > .wrap { opacity:0; transform:translateY(48px); transition:opacity .8s ease, transform 1s cubic-bezier(.2,.7,.2,1); }
+.reveal main > section.in > .wrap { opacity:1; transform:none; }
 
 /* Autres projets, profil, contact */
 .others-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2rem 3.5rem; margin-top:2rem; }
